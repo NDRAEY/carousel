@@ -1,8 +1,8 @@
 # 🚃 Rail
-Powerfull and simple 2D game engine based on raylib
+Powerfull and simple 2D game engine with `ecs` based on `raylib`
 
 # Example
-```
+```rust
 struct MyGame
 impl Game for MyGame {
     fn start(ctxt: Context) {
