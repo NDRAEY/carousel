@@ -1,0 +1,28 @@
+use raylib::ffi::Color;
+
+/// Defines a position component
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub struct Position(pub i32, pub i32);
+
+/// Defines a rotation component
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub struct Rotation(pub f32);
+
+/// Defines a scale rotation
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub struct Scale(pub f32);
+
+/// Defines a render order component
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub struct Order(pub usize);
+
+/// Defines a shape kind
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub enum ShapeKind {
+    Rect { width: i32, height: i32 },
+    Circle(f32),
+}
+
+/// Defines a shape component
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub struct Shape(pub ShapeKind, pub Color);

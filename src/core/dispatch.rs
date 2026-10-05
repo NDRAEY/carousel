@@ -1,0 +1,145 @@
+use crate::{
+    core::{
+        ctxt::Ctxt,
+        draw::{DrawCommand, DrawCtxt},
+    },
+    ecs::entity::EntityId,
+    stage::basic::{Position, Rotation, Scale, Shape, ShapeKind},
+};
+use raylib::ffi::Color;
+
+/// Defines a single engine step dispatcher
+pub struct Dispatcher<'ctxt> {
+    /// Engine context reference
+    ctxt: &'ctxt mut Ctxt,
+
+    /// Draw commands queue
+    draw_commands: Vec<DrawCommand>,
+}
+
+/// Dispatcher implementation
+impl<'ctxt> Dispatcher<'ctxt> {
+    /// Creates new dispatcher from context reference
+    pub fn new(ctxt: &'ctxt mut Ctxt) -> Self {
+        Self {
+            ctxt,
+            draw_commands: Vec::new(),
+        }
+    }
+
+    /// Enqueues rect shape draw command
+    fn enqueue_rect_draw_command(
+        &mut self,
+        position: Position,
+        rotation: Option<Rotation>,
+        scale: Option<Scale>,
+        width: i32,
+        height: i32,
+        color: Color,
+    ) {
+        // Preparing width and height by scale
+        let (width, height) = match scale {
+            Some(scale) => (
+                (width as f32 * scale.0) as i32,
+                (height as f32 * scale.0) as i32,
+            ),
+            None => todo!(),
+        };
+
+        // Preparing rotation with fallback to zero
+        let rotation = rotation.map(|it| it.0).unwrap_or(0.0);
+
+        self.draw_commands.push(DrawCommand::Rect {
+            x: position.0,
+            y: position.1,
+            width,
+            height,
+            rotation,
+            color,
+        });
+    }
+
+    /// Enqueues cirlce shape draw command
+    fn enqueue_cirlce_draw_command(
+        &mut self,
+        position: Position,
+        scale: Option<Scale>,
+        radius: f32,
+        color: Color,
+    ) {
+        // Preparing radius by scale
+        let radius = match scale {
+            Some(scale) => radius * scale.0,
+            None => radius,
+        };
+
+        self.draw_commands.push(DrawCommand::Circle {
+            center_x: position.0,
+            center_y: position.1,
+            radius,
+            color,
+        });
+    }
+
+    /// Enqueues shape draw command
+    fn enqueue_shape_draw_command(
+        &mut self,
+        position: Position,
+        rotation: Option<Rotation>,
+        scale: Option<Scale>,
+        shape: Shape,
+    ) {
+        match shape.0 {
+            ShapeKind::Rect { width, height } => {
+                self.enqueue_rect_draw_command(position, rotation, scale, width, height, shape.1)
+            }
+            ShapeKind::Circle(radius) => {
+                self.enqueue_cirlce_draw_command(position, scale, radius, shape.1)
+            }
+        }
+    }
+
+    /// Collects an entity draw commands
+    fn collect_entity_draw_commands(&mut self, id: EntityId) {
+        if let Some(shape) = self.ctxt.world.get::<Shape>(id).copied() {
+            let position = self
+                .ctxt
+                .world
+                .get::<Position>(id)
+                .copied()
+                .expect("no position component on drawable entity");
+            let rotation = self.ctxt.world.get::<Rotation>(id).copied();
+            let scale = self.ctxt.world.get::<Scale>(id).copied();
+
+            self.enqueue_shape_draw_command(position, rotation, scale, shape);
+        }
+    }
+
+    /// Collects all the draw commands
+    fn collect_draw_commands(&mut self) {
+        self.draw_commands
+            .push(DrawCommand::ClearBackground(Color::WHITE));
+
+        for entity in self.ctxt.world.query_one::<Position>() {
+            self.collect_entity_draw_commands(entity)
+        }
+    }
+
+    /// Collects all the entities commands
+    pub fn collect(&mut self) {
+        self.collect_draw_commands()
+    }
+
+    /// Dispatches all the draw commands
+    fn dispatch_draw_commands(&mut self) {
+        let mut draw_ctxt = DrawCtxt::new(self.ctxt);
+        let draw_commands = std::mem::take(&mut self.draw_commands);
+
+        draw_ctxt.perform(draw_commands);
+    }
+
+    /// Dispatches all the entities updates
+    pub fn dispatch(&mut self) {
+        self.dispatch_draw_commands()
+    }
+}

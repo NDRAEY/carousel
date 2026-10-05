@@ -1,5 +1,4 @@
 use crate::ecs::component::RawComponent;
-use std::any::TypeId;
 
 /// An entity in the ECS:
 /// a bag of components identified by a set of tags.
@@ -42,11 +41,6 @@ impl Entity {
     /// Returns whether the entity has component.
     pub(crate) fn has_component<T: 'static>(&self) -> bool {
         self.components.iter().find(|c| c.has_type::<T>()).is_some()
-    }
-
-    /// Returns whether the entity has component by type id.
-    pub(crate) fn has_component_by_id(&self, id: TypeId) -> bool {
-        self.components.iter().find(|c| c.has_type_id(id)).is_some()
     }
 
     /// Returns immutable reference to a component if component exists.

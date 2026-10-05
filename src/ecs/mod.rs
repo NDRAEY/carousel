@@ -37,8 +37,7 @@ impl World {
         let mut entity = Entity::new();
         bundle.insert(&mut entity);
 
-        // Inserting
-        // entity
+        // Inserting entity
         let id = EntityId(self.next_entity_id);
         self.entities.insert(id, entity);
 
@@ -66,7 +65,7 @@ impl World {
 
     /// Queries entities by checking that entity has all of components.
     /// Returns vector of found entities (their IDs)
-    pub fn query<B>(&mut self) -> Vec<EntityId>
+    pub fn query<B>(&self) -> Vec<EntityId>
     where
         B: Bundle,
     {
@@ -77,15 +76,48 @@ impl World {
             .collect()
     }
 
+    /// Queries entities by checking that entity has component.
+    /// Returns vector of found entities (their IDs)
+    pub fn query_one<T: 'static>(&self) -> Vec<EntityId> {
+        self.entities
+            .iter()
+            .filter(|(_, e)| e.has_component::<T>())
+            .map(|(id, _)| *id)
+            .collect()
+    }
+
     /// Queries entities by checking that entity has any of components.
     /// Returns vector of found entities (their IDs)
-    pub fn query_any<B>(&mut self) -> Vec<EntityId>
+    pub fn query_any<B>(&self) -> Vec<EntityId>
     where
         B: Bundle,
     {
         self.entities
             .iter()
             .filter(|(_, e)| B::contains_any(e))
+            .map(|(id, _)| *id)
+            .collect()
+    }
+
+    /// Queries entities by checking that entity has not any of components.
+    /// Returns vector of found entities (their IDs)
+    pub fn query_without<B>(&self) -> Vec<EntityId>
+    where
+        B: Bundle,
+    {
+        self.entities
+            .iter()
+            .filter(|(_, e)| !B::contains_any(e))
+            .map(|(id, _)| *id)
+            .collect()
+    }
+
+    /// Queries entities by checking that entity has not component.
+    /// Returns vector of found entities (their IDs)
+    pub fn query_one_without<T: 'static>(&self) -> Vec<EntityId> {
+        self.entities
+            .iter()
+            .filter(|(_, e)| !e.has_component::<T>())
             .map(|(id, _)| *id)
             .collect()
     }
@@ -242,14 +274,14 @@ mod tests {
         let mut world = World::new();
         let a = world.empty();
         world.insert_bundle(a, (123, 0.2, "hello", true));
-        world.remove::<(&str)>(a);
+        world.remove::<&str>(a);
         assert_eq!(world.query::<(bool,)>().len(), 1);
     }
 
     #[test]
     fn test_7() {
         let mut world = World::new();
-        let a = world.spawn((10, "hello"));
+        let _ = world.spawn((10, "hello"));
         assert_eq!(world.query_any::<(bool, &str)>().len(), 1)
     }
 }

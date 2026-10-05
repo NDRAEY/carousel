@@ -1,0 +1,40 @@
+use rail::{
+    core::{Game, State, settings::WindowSettings},
+    stage::basic::{Position, Shape, ShapeKind},
+};
+use raylib::ffi::Color;
+
+struct MyGame {
+    a: f32,
+}
+
+impl Game for MyGame {
+    fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+        let _ = ctxt.world.spawn((
+            Position(360, 240),
+            Shape(ShapeKind::Circle(10.0), Color::GREEN),
+        ));
+    }
+
+    fn update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+        let center_x = 360.0;
+        let center_y = 240.0;
+        let radius = 100.0;
+
+        let x = center_x + self.a.cos() * radius;
+        let y = center_y + self.a.sin() * radius;
+
+        ctxt.world.query::<(Position,)>().iter().for_each(|e| {
+            *ctxt.world.get_mut::<Position>(*e).unwrap() =
+                Position(x.round() as i32, y.round() as i32);
+        });
+
+        self.a += 0.05;
+    }
+}
+
+fn main() {
+    let game = MyGame { a: 0f32 };
+    let mut state = State::new(game, WindowSettings::new("Hello, world", 720, 480));
+    state.start_game();
+}
