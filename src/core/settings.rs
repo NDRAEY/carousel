@@ -32,17 +32,26 @@ impl ClockSettings {
     }
 }
 
+/// Defines debug settings
+#[derive(Clone, Copy)]
+pub struct DebugSettings;
+
 /// Defines start engine settings
 #[derive(Clone, Copy)]
 pub struct Settings {
     pub clock: ClockSettings,
     pub window: WindowSettings,
+    pub debug: DebugSettings,
 }
 
 /// Settings implementation
 impl Settings {
     /// Creates new window settings
-    pub const fn new(clock: ClockSettings, window: WindowSettings) -> Self {
-        Self { clock, window }
+    pub const fn new(clock: ClockSettings, window: WindowSettings, debug: DebugSettings) -> Self {
+        Self {
+            clock,
+            window,
+            debug,
+        }
     }
 }

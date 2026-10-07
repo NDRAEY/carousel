@@ -1,0 +1,35 @@
+use rail::{
+    core::{
+        Game, State,
+        settings::{ClockSettings, DebugSettings, Settings, WindowSettings},
+    },
+    stage::basic::{Position, Scale, Sprite},
+};
+use std::path::PathBuf;
+
+struct MyGame;
+impl Game for MyGame {
+    fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+        let texture = ctxt
+            .texture(PathBuf::from("examples/assets/squirrel.png"))
+            .unwrap();
+        let _ = ctxt
+            .world
+            .spawn((Position(360, 240), Scale(0.05), Sprite(texture)));
+    }
+
+    fn update(&mut self, _: &mut rail::core::ctxt::Ctxt) {}
+}
+
+fn main() {
+    let game = MyGame;
+    let mut state = State::new(
+        game,
+        Settings::new(
+            ClockSettings::new(30.0),
+            WindowSettings::new("Debug", 720, 480),
+            DebugSettings,
+        ),
+    );
+    state.start_game();
+}
