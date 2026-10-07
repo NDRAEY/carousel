@@ -4,6 +4,7 @@
 //! and other functionality required to run a game.
 
 pub mod assets;
+pub mod clock;
 pub mod ctxt;
 pub mod dispatch;
 pub mod draw;
@@ -12,7 +13,7 @@ pub mod settings;
 use crate::core::{
     ctxt::{Ctxt, RaylibCtxt},
     dispatch::Dispatcher,
-    settings::WindowSettings,
+    settings::Settings,
 };
 
 /// Represents the current state of the engine
@@ -27,10 +28,10 @@ pub struct State<G: Game> {
 /// Engine state implementation
 impl<G: Game> State<G> {
     /// Creates a new engine state
-    pub fn new(game: G, settings: WindowSettings) -> Self {
+    pub fn new(game: G, settings: Settings) -> Self {
         Self {
             game,
-            ctxt: Ctxt::new(RaylibCtxt::new(settings)),
+            ctxt: Ctxt::new(RaylibCtxt::new(settings.window), settings),
         }
     }
 
@@ -53,7 +54,9 @@ impl<G: Game> State<G> {
     pub fn start_game(&mut self) {
         self.game.start(&mut self.ctxt);
         while !self.ctxt.raylib.handle.window_should_close() {
-            self.step()
+            self.ctxt.clock.begin();
+            self.step();
+            self.ctxt.clock.end();
         }
     }
 }

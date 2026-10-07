@@ -1,5 +1,8 @@
 use rail::{
-    core::{Game, State, settings::WindowSettings},
+    core::{
+        Game, State,
+        settings::{ClockSettings, Settings, WindowSettings},
+    },
     stage::basic::{Position, Shape, ShapeKind},
 };
 use raylib::ffi::Color;
@@ -35,6 +38,12 @@ impl Game for MyGame {
 
 fn main() {
     let game = MyGame { a: 0f32 };
-    let mut state = State::new(game, WindowSettings::new("Hello, world", 720, 480));
+    let mut state = State::new(
+        game,
+        Settings::new(
+            ClockSettings::new(30.0),
+            WindowSettings::new("Hello, world", 720, 480),
+        ),
+    );
     state.start_game();
 }

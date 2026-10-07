@@ -1,13 +1,15 @@
 use crate::{
     core::{
         assets::{AssetsCtxt, TextureError, TextureId},
-        settings::WindowSettings,
+        clock::Clock,
+        settings::{Settings, WindowSettings},
     },
     ecs::World,
 };
 use raylib::{
     RaylibHandle, RaylibThread,
     drawing::RaylibDrawHandle,
+    ffi::KeyboardKey,
     texture::{Image, Texture2D},
 };
 use std::path::PathBuf;
@@ -53,8 +55,11 @@ pub struct Ctxt {
     /// An `ECS` world
     pub world: World,
 
+    /// An engine clock
+    pub clock: Clock,
+
     /// A raylib context
-    pub raylib: RaylibCtxt,
+    pub(crate) raylib: RaylibCtxt,
 
     /// Assets context
     pub(crate) assets: AssetsCtxt,
@@ -63,9 +68,10 @@ pub struct Ctxt {
 /// Engine context implementation
 impl Ctxt {
     /// Creates a new context
-    pub(crate) fn new(raylib: RaylibCtxt) -> Self {
+    pub(crate) fn new(raylib: RaylibCtxt, settings: Settings) -> Self {
         Self {
             world: World::new(),
+            clock: Clock::new(settings.clock),
             raylib,
             assets: AssetsCtxt::new(),
         }
@@ -78,5 +84,20 @@ impl Ctxt {
         let texture = self.raylib.load_texture(image)?;
         let id = self.assets.insert_texture(texture);
         Ok(id)
+    }
+
+    /// Returns true if key is down
+    pub fn is_key_down(&mut self, key: KeyboardKey) -> bool {
+        self.raylib.handle.is_key_down(key)
+    }
+
+    /// Returns true if key is pressed
+    pub fn is_key_pressed(&mut self, key: KeyboardKey) -> bool {
+        self.raylib.handle.is_key_pressed(key)
+    }
+
+    /// Returns true if key is up
+    pub fn is_key_up(&mut self, key: KeyboardKey) -> bool {
+        self.raylib.handle.is_key_up(key)
     }
 }

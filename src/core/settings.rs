@@ -1,8 +1,9 @@
 /// Defines a raylib window settings
+#[derive(Clone, Copy)]
 pub struct WindowSettings {
-    pub(crate) title: &'static str,
-    pub(crate) width: usize,
-    pub(crate) height: usize,
+    pub title: &'static str,
+    pub width: usize,
+    pub height: usize,
 }
 
 /// Window settings implementation
@@ -14,5 +15,34 @@ impl WindowSettings {
             width,
             height,
         }
+    }
+}
+
+/// Defines clock settings
+#[derive(Clone, Copy)]
+pub struct ClockSettings {
+    pub ticks_per_second: f64,
+}
+
+/// Clock settings implementation
+impl ClockSettings {
+    /// Creates new clock settings
+    pub const fn new(ticks_per_second: f64) -> Self {
+        Self { ticks_per_second }
+    }
+}
+
+/// Defines start engine settings
+#[derive(Clone, Copy)]
+pub struct Settings {
+    pub clock: ClockSettings,
+    pub window: WindowSettings,
+}
+
+/// Settings implementation
+impl Settings {
+    /// Creates new window settings
+    pub const fn new(clock: ClockSettings, window: WindowSettings) -> Self {
+        Self { clock, window }
     }
 }

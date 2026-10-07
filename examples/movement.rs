@@ -1,0 +1,53 @@
+use rail::{
+    core::{
+        Game, State,
+        settings::{ClockSettings, Settings, WindowSettings},
+    },
+    stage::basic::{Position, Shape, ShapeKind},
+};
+use raylib::ffi::{Color, KeyboardKey};
+
+struct MyGame;
+
+impl Game for MyGame {
+    fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+        let _ = ctxt.world.spawn((
+            Position(360, 240),
+            Shape(ShapeKind::Circle(10.0), Color::GREEN),
+        ));
+    }
+
+    fn update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+        ctxt.world.query::<(Position,)>().iter().for_each(|e| {
+            let mut delta = (0, 0);
+
+            if ctxt.is_key_down(KeyboardKey::KEY_LEFT) {
+                delta.0 -= 10
+            } else if ctxt.is_key_down(KeyboardKey::KEY_RIGHT) {
+                delta.0 += 10
+            }
+
+            if ctxt.is_key_down(KeyboardKey::KEY_UP) {
+                delta.1 -= 10
+            } else if ctxt.is_key_down(KeyboardKey::KEY_DOWN) {
+                delta.1 += 10
+            }
+
+            let position = ctxt.world.get_mut::<Position>(*e).unwrap();
+            position.0 += delta.0;
+            position.1 += delta.1;
+        });
+    }
+}
+
+fn main() {
+    let game = MyGame;
+    let mut state = State::new(
+        game,
+        Settings::new(
+            ClockSettings::new(120.0),
+            WindowSettings::new("Movement", 720, 480),
+        ),
+    );
+    state.start_game();
+}
