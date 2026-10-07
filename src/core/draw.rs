@@ -70,7 +70,7 @@ impl<'ctxt> DrawCtxt<'ctxt> {
     /// Creates new draw context
     pub fn new(ctxt: &'ctxt mut Ctxt) -> Self {
         Self {
-            settings: ctxt.settings.draw,
+            settings: ctxt.stage.settings.draw,
             assets: &ctxt.assets,
             handle: ctxt.raylib.draw(),
         }

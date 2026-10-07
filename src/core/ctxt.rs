@@ -2,7 +2,7 @@ use crate::{
     core::{
         assets::{AssetsCtxt, TextureError, TextureId},
         clock::Clock,
-        settings::{DrawSettings, Settings, WindowSettings},
+        settings::{Settings, StageSettings, WindowSettings},
     },
     ecs::World,
 };
@@ -49,11 +49,19 @@ impl RaylibCtxt {
     }
 }
 
-/// Defines settings that needs to be shared between
-/// temporary contexts such as `DrawCtxt` and `AudioCtxt`
-pub struct CtxtSettings {
-    /// Draw settings
-    pub(crate) draw: DrawSettings,
+/// Defines a stage context that contains
+/// all information about current stage and it's settings
+pub struct StageCtxt {
+    /// Current stage settings
+    pub settings: StageSettings,
+}
+
+/// Stage context implementation
+impl StageCtxt {
+    /// Creates a new stage context
+    pub fn new(settings: StageSettings) -> Self {
+        Self { settings }
+    }
 }
 
 /// Defines an engine context that is passed
@@ -71,8 +79,8 @@ pub struct Ctxt {
     /// Assets context
     pub(crate) assets: AssetsCtxt,
 
-    /// Context settings
-    pub(crate) settings: CtxtSettings,
+    /// Stage context
+    pub(crate) stage: StageCtxt,
 }
 
 /// Engine context implementation
@@ -84,9 +92,7 @@ impl Ctxt {
             clock: Clock::new(settings.clock),
             raylib: RaylibCtxt::new(settings.window),
             assets: AssetsCtxt::new(),
-            settings: CtxtSettings {
-                draw: settings.draw,
-            },
+            stage: StageCtxt::new(settings.stage),
         }
     }
 

@@ -48,6 +48,20 @@ impl DrawSettings {
     }
 }
 
+/// Defines stage settings
+#[derive(Clone, Copy)]
+pub struct StageSettings {
+    pub draw: DrawSettings,
+}
+
+/// Stage settings implementation
+impl StageSettings {
+    /// Creates new stage settings
+    pub const fn new(draw: DrawSettings) -> Self {
+        Self { draw }
+    }
+}
+
 /// Defines debug settings
 #[derive(Clone, Copy)]
 pub struct DebugSettings;
@@ -57,7 +71,7 @@ pub struct DebugSettings;
 pub struct Settings {
     pub clock: ClockSettings,
     pub window: WindowSettings,
-    pub draw: DrawSettings,
+    pub stage: StageSettings,
     pub debug: DebugSettings,
 }
 
@@ -67,13 +81,13 @@ impl Settings {
     pub const fn new(
         clock: ClockSettings,
         window: WindowSettings,
-        draw: DrawSettings,
+        stage: StageSettings,
         debug: DebugSettings,
     ) -> Self {
         Self {
             clock,
             window,
-            draw,
+            stage,
             debug,
         }
     }

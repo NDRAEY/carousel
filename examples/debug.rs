@@ -1,7 +1,9 @@
 use rail::{
     core::{
         Game, State,
-        settings::{ClockSettings, DebugSettings, DrawSettings, Settings, WindowSettings},
+        settings::{
+            ClockSettings, DebugSettings, DrawSettings, Settings, StageSettings, WindowSettings,
+        },
     },
     stage::basic::{Position, Scale, Sprite},
 };
@@ -29,7 +31,7 @@ fn main() {
         Settings::new(
             ClockSettings::new(30.0),
             WindowSettings::new("Debug", 720, 480),
-            DrawSettings::new(Color::WHITE),
+            StageSettings::new(DrawSettings::new(Color::WHITE)),
             DebugSettings,
         ),
     );
