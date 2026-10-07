@@ -1,4 +1,7 @@
-use crate::core::ctxt::Ctxt;
+use crate::core::{
+    assets::{AssetsCtxt, TextureId},
+    ctxt::Ctxt,
+};
 use raylib::{
     drawing::{RaylibDraw, RaylibDrawHandle},
     ffi::{Color, Rectangle, Vector2},
@@ -27,10 +30,22 @@ pub enum DrawCommand {
         radius: f32,
         color: Color,
     },
+
+    /// Draws a texture
+    Texture {
+        x: i32,
+        y: i32,
+        scale: f32,
+        rotation: f32,
+        id: TextureId,
+    },
 }
 
 /// Defines a singe draw call context
 pub struct DrawCtxt<'ctxt> {
+    /// Assets context reference
+    assets: &'ctxt AssetsCtxt,
+
     /// A draw handle
     handle: RaylibDrawHandle<'ctxt>,
 }
@@ -40,6 +55,7 @@ impl<'ctxt> DrawCtxt<'ctxt> {
     /// Creates new draw context
     pub fn new(ctxt: &'ctxt mut Ctxt) -> Self {
         Self {
+            assets: &ctxt.assets,
             handle: ctxt.raylib.draw(),
         }
     }
@@ -76,8 +92,8 @@ impl<'ctxt> DrawCtxt<'ctxt> {
     }
 
     /// Draws a rectangle
-    fn draw_rect(&mut self, x: i32, y: i32, rotation: f32, width: i32, height: i32, color: Color) {
-        if rotation > 0.0 {
+    fn draw_rect(&mut self, x: i32, y: i32, width: i32, height: i32, rotation: f32, color: Color) {
+        if rotation != 0.0 {
             self.draw_rect_with_rotation(x, y, width, height, rotation, color)
         } else {
             self.draw_rect_without_rotation(x, y, width, height, color)
@@ -87,6 +103,68 @@ impl<'ctxt> DrawCtxt<'ctxt> {
     /// Draws a circle
     fn draw_circle(&mut self, center_x: i32, center_y: i32, radius: f32, color: Color) {
         self.handle.draw_circle(center_x, center_y, radius, color);
+    }
+
+    /// Draws a texture without rotation
+    fn draw_texture_without_rotation(&mut self, x: i32, y: i32, scale: f32, id: TextureId) {
+        let texture = self
+            .assets
+            .get_texture(id)
+            .expect(&format!("no texture matching id: `{id:?}`"));
+
+        if scale != 1.0 {
+            self.handle.draw_texture_ex(
+                texture,
+                Vector2::new(x as f32, y as f32),
+                0.0,
+                scale,
+                Color::WHITE,
+            );
+        } else {
+            self.handle.draw_texture(texture, x, y, Color::WHITE);
+        }
+    }
+
+    /// Draws a texture with rotation
+    fn draw_texture_with_rotation(
+        &mut self,
+        x: i32,
+        y: i32,
+        scale: f32,
+        rotation: f32,
+        id: TextureId,
+    ) {
+        let texture = self
+            .assets
+            .get_texture(id)
+            .expect(&format!("no texture matching id: `{id:?}`"));
+
+        if scale != 1.0 {
+            self.handle.draw_texture_ex(
+                texture,
+                Vector2::new(x as f32, y as f32),
+                rotation,
+                scale,
+                Color::WHITE,
+            );
+        } else {
+            self.handle.draw_texture_ex(
+                texture,
+                Vector2::new(x as f32, y as f32),
+                rotation,
+                1.0,
+                Color::WHITE,
+            );
+        }
+    }
+
+    /// Draws a texture
+    fn draw_texture(&mut self, x: i32, y: i32, scale: f32, rotation: f32, id: TextureId) {
+        if rotation != 0.0 {
+            self.draw_texture_without_rotation(x, y, scale, id);
+        } else {
+            self.draw_texture_with_rotation(x, y, scale, rotation, id);
+        }
     }
 
     /// Performs a single command
@@ -100,13 +178,20 @@ impl<'ctxt> DrawCtxt<'ctxt> {
                 height,
                 rotation,
                 color,
-            } => self.draw_rect(x, y, rotation, width, height, color),
+            } => self.draw_rect(x, y, width, height, rotation, color),
             DrawCommand::Circle {
                 center_x,
                 center_y,
                 radius,
                 color,
             } => self.draw_circle(center_x, center_y, radius, color),
+            DrawCommand::Texture {
+                x,
+                y,
+                scale,
+                rotation,
+                id,
+            } => self.draw_texture(x, y, scale, rotation, id),
         }
     }
 

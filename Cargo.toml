@@ -6,3 +6,4 @@ edition = "2024"
 [dependencies]
 glam = "0.34.0"
 raylib = "6.0.0"
+thiserror = "2.0.21"

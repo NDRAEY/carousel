@@ -3,6 +3,7 @@
 //! This module provides the engine context, game lifecycle,
 //! and other functionality required to run a game.
 
+pub mod assets;
 pub mod ctxt;
 pub mod dispatch;
 pub mod draw;

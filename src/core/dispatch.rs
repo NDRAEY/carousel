@@ -4,7 +4,7 @@ use crate::{
         draw::{DrawCommand, DrawCtxt},
     },
     ecs::entity::EntityId,
-    stage::basic::{Position, Rotation, Scale, Shape, ShapeKind},
+    stage::basic::{Position, Rotation, Scale, Shape, ShapeKind, Sprite},
 };
 use raylib::ffi::Color;
 
@@ -99,6 +99,23 @@ impl<'ctxt> Dispatcher<'ctxt> {
         }
     }
 
+    /// Enqueues texture draw command
+    fn enqueue_texture_draw_command(
+        &mut self,
+        position: Position,
+        rotation: Option<Rotation>,
+        scale: Option<Scale>,
+        sprite: Sprite,
+    ) {
+        self.draw_commands.push(DrawCommand::Texture {
+            x: position.0,
+            y: position.1,
+            scale: scale.map(|s| s.0).unwrap_or(1.0),
+            rotation: rotation.map(|r| r.0).unwrap_or(0.0),
+            id: sprite.0,
+        });
+    }
+
     /// Collects an entity draw commands
     fn collect_entity_draw_commands(&mut self, id: EntityId) {
         if let Some(shape) = self.ctxt.world.get::<Shape>(id).copied() {
@@ -112,6 +129,19 @@ impl<'ctxt> Dispatcher<'ctxt> {
             let scale = self.ctxt.world.get::<Scale>(id).copied();
 
             self.enqueue_shape_draw_command(position, rotation, scale, shape);
+        }
+
+        if let Some(sprite) = self.ctxt.world.get::<Sprite>(id).copied() {
+            let position = self
+                .ctxt
+                .world
+                .get::<Position>(id)
+                .copied()
+                .expect("no position component on drawable entity");
+            let rotation = self.ctxt.world.get::<Rotation>(id).copied();
+            let scale = self.ctxt.world.get::<Scale>(id).copied();
+
+            self.enqueue_texture_draw_command(position, rotation, scale, sprite);
         }
     }
 

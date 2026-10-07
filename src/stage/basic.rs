@@ -1,5 +1,7 @@
 use raylib::ffi::Color;
 
+use crate::core::assets::TextureId;
+
 /// Defines a position component
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub struct Position(pub i32, pub i32);
@@ -26,3 +28,7 @@ pub enum ShapeKind {
 /// Defines a shape component
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub struct Shape(pub ShapeKind, pub Color);
+
+/// Defines a sprite component
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub struct Sprite(pub TextureId);

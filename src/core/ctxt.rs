@@ -1,5 +1,16 @@
-use crate::{core::settings::WindowSettings, ecs::World};
-use raylib::{RaylibHandle, RaylibThread, drawing::RaylibDrawHandle};
+use crate::{
+    core::{
+        assets::{AssetsCtxt, TextureError, TextureId},
+        settings::WindowSettings,
+    },
+    ecs::World,
+};
+use raylib::{
+    RaylibHandle, RaylibThread,
+    drawing::RaylibDrawHandle,
+    texture::{Image, Texture2D},
+};
+use std::path::PathBuf;
 
 /// Defines a raylib context that contains
 /// all necessary information to communicate with raylib
@@ -24,8 +35,15 @@ impl RaylibCtxt {
     }
 
     /// Begins drawing process
-    pub fn draw(&mut self) -> RaylibDrawHandle<'_> {
+    pub(crate) fn draw(&mut self) -> RaylibDrawHandle<'_> {
         self.handle.begin_drawing(&self.thread)
+    }
+
+    /// Loads a texture from image
+    pub(crate) fn load_texture(&mut self, image: Image) -> Result<Texture2D, TextureError> {
+        self.handle
+            .load_texture_from_image(&self.thread, &image)
+            .map_err(|e| TextureError::TextureLoad(e))
     }
 }
 
@@ -37,6 +55,9 @@ pub struct Ctxt {
 
     /// A raylib context
     pub raylib: RaylibCtxt,
+
+    /// Assets context
+    pub(crate) assets: AssetsCtxt,
 }
 
 /// Engine context implementation
@@ -46,6 +67,16 @@ impl Ctxt {
         Self {
             world: World::new(),
             raylib,
+            assets: AssetsCtxt::new(),
         }
+    }
+
+    /// Loads a texture and returns its id
+    pub fn texture(&mut self, path: PathBuf) -> Result<TextureId, TextureError> {
+        let image = Image::load_image(&path.to_string_lossy())
+            .map_err(|e| TextureError::InvalidImage(e))?;
+        let texture = self.raylib.load_texture(image)?;
+        let id = self.assets.insert_texture(texture);
+        Ok(id)
     }
 }
