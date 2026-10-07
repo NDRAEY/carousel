@@ -9,7 +9,7 @@ use crate::{
 use raylib::{
     RaylibHandle, RaylibThread,
     drawing::RaylibDrawHandle,
-    ffi::KeyboardKey,
+    ffi::{KeyboardKey, MouseButton},
     texture::{Image, Texture2D},
 };
 use std::path::PathBuf;
@@ -99,5 +99,33 @@ impl Ctxt {
     /// Returns true if key is up
     pub fn is_key_up(&mut self, key: KeyboardKey) -> bool {
         self.raylib.handle.is_key_up(key)
+    }
+
+    /// Returns whether mouse button is down
+    pub fn is_mouse_button_down(&mut self, button: MouseButton) -> bool {
+        self.raylib.handle.is_mouse_button_down(button)
+    }
+
+    /// Returns whether mouse button is up
+    pub fn is_mouse_button_up(&mut self, button: MouseButton) -> bool {
+        self.raylib.handle.is_mouse_button_up(button)
+    }
+
+    /// Returns whether mouse button is pressed
+    pub fn is_mouse_button_pressed(&mut self, button: MouseButton) -> bool {
+        self.raylib.handle.is_mouse_button_pressed(button)
+    }
+
+    /// Returns whether mouse button is releasee
+    pub fn is_mouse_button_released(&mut self, button: MouseButton) -> bool {
+        self.raylib.handle.is_mouse_button_released(button)
+    }
+
+    /// Returns mouse coordinates
+    pub fn mouse_position(&mut self) -> (i32, i32) {
+        (
+            self.raylib.handle.get_mouse_x(),
+            self.raylib.handle.get_mouse_y(),
+        )
     }
 }
