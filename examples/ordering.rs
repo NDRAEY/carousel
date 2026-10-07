@@ -1,0 +1,53 @@
+use rail::{
+    core::{
+        Game, State,
+        settings::{ClockSettings, DebugSettings, DrawSettings, Settings, WindowSettings},
+    },
+    stage::basic::{Order, Position, Shape, ShapeKind},
+};
+use raylib::ffi::Color;
+
+struct MyGame {
+    a: f32,
+}
+
+impl Game for MyGame {
+    fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+        let _ = ctxt.world.spawn((
+            Position(360, 100),
+            Order(0),
+            Shape(ShapeKind::Circle(50.0), Color::GREEN),
+        ));
+        let _ = ctxt.world.spawn((
+            Position(400, 100),
+            Order(1),
+            Shape(ShapeKind::Circle(50.0), Color::RED),
+        ));
+        let _ = ctxt.world.spawn((
+            Position(360, 400),
+            Order(1),
+            Shape(ShapeKind::Circle(50.0), Color::GREEN),
+        ));
+        let _ = ctxt.world.spawn((
+            Position(400, 400),
+            Order(0),
+            Shape(ShapeKind::Circle(50.0), Color::RED),
+        ));
+    }
+
+    fn update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {}
+}
+
+fn main() {
+    let game = MyGame { a: 0f32 };
+    let mut state = State::new(
+        game,
+        Settings::new(
+            ClockSettings::new(30.0),
+            WindowSettings::new("Hello, world", 720, 480),
+            DrawSettings::new(Color::WHITE),
+            DebugSettings,
+        ),
+    );
+    state.start_game();
+}

@@ -1,7 +1,7 @@
 use rail::{
     core::{
         Game, State,
-        settings::{ClockSettings, DebugSettings, Settings, WindowSettings},
+        settings::{ClockSettings, DebugSettings, DrawSettings, Settings, WindowSettings},
     },
     stage::basic::{Line, Position},
 };
@@ -33,6 +33,7 @@ fn main() {
         Settings::new(
             ClockSettings::new(30.0),
             WindowSettings::new("Texture", 720, 480),
+            DrawSettings::new(Color::WHITE),
             DebugSettings,
         ),
     );

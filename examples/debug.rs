@@ -1,10 +1,11 @@
 use rail::{
     core::{
         Game, State,
-        settings::{ClockSettings, DebugSettings, Settings, WindowSettings},
+        settings::{ClockSettings, DebugSettings, DrawSettings, Settings, WindowSettings},
     },
     stage::basic::{Position, Scale, Sprite},
 };
+use raylib::ffi::Color;
 use std::path::PathBuf;
 
 struct MyGame;
@@ -28,6 +29,7 @@ fn main() {
         Settings::new(
             ClockSettings::new(30.0),
             WindowSettings::new("Debug", 720, 480),
+            DrawSettings::new(Color::WHITE),
             DebugSettings,
         ),
     );

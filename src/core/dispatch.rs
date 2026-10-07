@@ -4,7 +4,7 @@ use crate::{
         draw::{DrawCommand, DrawCtxt},
     },
     ecs::entity::EntityId,
-    stage::basic::{Line, Position, Rotation, Scale, Shape, ShapeKind, Sprite},
+    stage::basic::{Line, Order, Position, Rotation, Scale, Shape, ShapeKind, Sprite},
 };
 use raylib::ffi::Color;
 
@@ -168,12 +168,19 @@ impl<'ctxt> Dispatcher<'ctxt> {
         }
     }
 
+    /// Queries all the entities sorted by order component
+    fn query_entities(&mut self) -> Vec<EntityId> {
+        let mut entities = self.ctxt.world.query_one::<Position>();
+        entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
+        entities
+    }
+
     /// Collects all the draw commands
     fn collect_draw_commands(&mut self) {
         self.draw_commands
             .push(DrawCommand::ClearBackground(Color::WHITE));
 
-        for entity in self.ctxt.world.query_one::<Position>() {
+        for entity in self.query_entities() {
             self.collect_entity_draw_commands(entity)
         }
     }

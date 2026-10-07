@@ -1,3 +1,5 @@
+use raylib::ffi::Color;
+
 /// Defines a raylib window settings
 #[derive(Clone, Copy)]
 pub struct WindowSettings {
@@ -32,6 +34,20 @@ impl ClockSettings {
     }
 }
 
+/// Defines draw settings
+#[derive(Clone, Copy)]
+pub struct DrawSettings {
+    pub background_color: Color,
+}
+
+/// Draw settings implementation
+impl DrawSettings {
+    /// Creates new draw settings
+    pub const fn new(background_color: Color) -> Self {
+        Self { background_color }
+    }
+}
+
 /// Defines debug settings
 #[derive(Clone, Copy)]
 pub struct DebugSettings;
@@ -41,16 +57,23 @@ pub struct DebugSettings;
 pub struct Settings {
     pub clock: ClockSettings,
     pub window: WindowSettings,
+    pub draw: DrawSettings,
     pub debug: DebugSettings,
 }
 
 /// Settings implementation
 impl Settings {
     /// Creates new window settings
-    pub const fn new(clock: ClockSettings, window: WindowSettings, debug: DebugSettings) -> Self {
+    pub const fn new(
+        clock: ClockSettings,
+        window: WindowSettings,
+        draw: DrawSettings,
+        debug: DebugSettings,
+    ) -> Self {
         Self {
             clock,
             window,
+            draw,
             debug,
         }
     }
