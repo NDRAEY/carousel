@@ -1,6 +1,7 @@
 use crate::core::{
     assets::{AssetsCtxt, TextureId},
     ctxt::Ctxt,
+    settings::DrawSettings,
 };
 use raylib::{
     drawing::{RaylibDraw, RaylibDrawHandle},
@@ -52,7 +53,11 @@ pub enum DrawCommand {
 }
 
 /// Defines a singe draw call context
+#[allow(unused)]
 pub struct DrawCtxt<'ctxt> {
+    /// Draw settings
+    settings: DrawSettings,
+
     /// Assets context reference
     assets: &'ctxt AssetsCtxt,
 
@@ -65,6 +70,7 @@ impl<'ctxt> DrawCtxt<'ctxt> {
     /// Creates new draw context
     pub fn new(ctxt: &'ctxt mut Ctxt) -> Self {
         Self {
+            settings: ctxt.settings.draw,
             assets: &ctxt.assets,
             handle: ctxt.raylib.draw(),
         }

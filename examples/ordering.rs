@@ -14,28 +14,28 @@ struct MyGame {
 impl Game for MyGame {
     fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
         let _ = ctxt.world.spawn((
-            Position(360, 100),
+            Position(335, 100),
             Order(0),
             Shape(ShapeKind::Circle(50.0), Color::GREEN),
         ));
         let _ = ctxt.world.spawn((
-            Position(400, 100),
+            Position(375, 100),
             Order(1),
             Shape(ShapeKind::Circle(50.0), Color::RED),
         ));
         let _ = ctxt.world.spawn((
-            Position(360, 400),
+            Position(335, 400),
             Order(1),
             Shape(ShapeKind::Circle(50.0), Color::GREEN),
         ));
         let _ = ctxt.world.spawn((
-            Position(400, 400),
+            Position(375, 400),
             Order(0),
             Shape(ShapeKind::Circle(50.0), Color::RED),
         ));
     }
 
-    fn update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {}
+    fn update(&mut self, _: &mut rail::core::ctxt::Ctxt) {}
 }
 
 fn main() {
@@ -45,7 +45,7 @@ fn main() {
         Settings::new(
             ClockSettings::new(30.0),
             WindowSettings::new("Hello, world", 720, 480),
-            DrawSettings::new(Color::WHITE),
+            DrawSettings::new(Color::DARKCYAN),
             DebugSettings,
         ),
     );

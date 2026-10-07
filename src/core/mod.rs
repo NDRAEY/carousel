@@ -10,11 +10,7 @@ pub mod dispatch;
 pub mod draw;
 pub mod settings;
 
-use crate::core::{
-    ctxt::{Ctxt, RaylibCtxt},
-    dispatch::Dispatcher,
-    settings::Settings,
-};
+use crate::core::{ctxt::Ctxt, dispatch::Dispatcher, settings::Settings};
 
 /// Represents the current state of the engine
 pub struct State<G: Game> {
@@ -31,7 +27,7 @@ impl<G: Game> State<G> {
     pub fn new(game: G, settings: Settings) -> Self {
         Self {
             game,
-            ctxt: Ctxt::new(RaylibCtxt::new(settings.window), settings),
+            ctxt: Ctxt::new(settings),
         }
     }
 

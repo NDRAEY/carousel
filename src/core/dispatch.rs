@@ -177,8 +177,9 @@ impl<'ctxt> Dispatcher<'ctxt> {
 
     /// Collects all the draw commands
     fn collect_draw_commands(&mut self) {
-        self.draw_commands
-            .push(DrawCommand::ClearBackground(Color::WHITE));
+        self.draw_commands.push(DrawCommand::ClearBackground(
+            self.ctxt.settings.draw.background_color,
+        ));
 
         for entity in self.query_entities() {
             self.collect_entity_draw_commands(entity)

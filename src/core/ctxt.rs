@@ -2,7 +2,7 @@ use crate::{
     core::{
         assets::{AssetsCtxt, TextureError, TextureId},
         clock::Clock,
-        settings::{Settings, WindowSettings},
+        settings::{DrawSettings, Settings, WindowSettings},
     },
     ecs::World,
 };
@@ -49,6 +49,13 @@ impl RaylibCtxt {
     }
 }
 
+/// Defines settings that needs to be shared between
+/// temporary contexts such as `DrawCtxt` and `AudioCtxt`
+pub struct CtxtSettings {
+    /// Draw settings
+    pub(crate) draw: DrawSettings,
+}
+
 /// Defines an engine context that is passed
 /// to user program to communicate with an engine
 pub struct Ctxt {
@@ -63,17 +70,23 @@ pub struct Ctxt {
 
     /// Assets context
     pub(crate) assets: AssetsCtxt,
+
+    /// Context settings
+    pub(crate) settings: CtxtSettings,
 }
 
 /// Engine context implementation
 impl Ctxt {
     /// Creates a new context
-    pub(crate) fn new(raylib: RaylibCtxt, settings: Settings) -> Self {
+    pub(crate) fn new(settings: Settings) -> Self {
         Self {
             world: World::new(),
             clock: Clock::new(settings.clock),
-            raylib,
+            raylib: RaylibCtxt::new(settings.window),
             assets: AssetsCtxt::new(),
+            settings: CtxtSettings {
+                draw: settings.draw,
+            },
         }
     }
 
