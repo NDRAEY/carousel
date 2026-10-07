@@ -7,10 +7,7 @@ use rail::{
 };
 use raylib::ffi::Color;
 
-struct MyGame {
-    a: f32,
-}
-
+struct MyGame;
 impl Game for MyGame {
     fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
         let _ = ctxt.world.spawn((
@@ -39,7 +36,7 @@ impl Game for MyGame {
 }
 
 fn main() {
-    let game = MyGame { a: 0f32 };
+    let game = MyGame;
     let mut state = State::new(
         game,
         Settings::new(
