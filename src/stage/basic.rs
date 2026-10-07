@@ -32,3 +32,14 @@ pub struct Shape(pub ShapeKind, pub Color);
 /// Defines a sprite component
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub struct Sprite(pub TextureId);
+
+/// Defines a line component
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub struct Line {
+    pub x1: i32,
+    pub y1: i32,
+    pub x2: i32,
+    pub y2: i32,
+    pub thick: f32,
+    pub color: Color,
+}

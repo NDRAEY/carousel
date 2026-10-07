@@ -4,7 +4,7 @@ use crate::{
         draw::{DrawCommand, DrawCtxt},
     },
     ecs::entity::EntityId,
-    stage::basic::{Position, Rotation, Scale, Shape, ShapeKind, Sprite},
+    stage::basic::{Line, Position, Rotation, Scale, Shape, ShapeKind, Sprite},
 };
 use raylib::ffi::Color;
 
@@ -99,6 +99,18 @@ impl<'ctxt> Dispatcher<'ctxt> {
         }
     }
 
+    /// Enqueues line draw command
+    fn enqueue_line_draw_command(&mut self, position: Position, line: Line) {
+        self.draw_commands.push(DrawCommand::Line {
+            x1: line.x1 + position.0,
+            y1: line.y1 + position.1,
+            x2: line.x2 + position.0,
+            y2: line.y2 + position.1,
+            thick: line.thick,
+            color: line.color,
+        });
+    }
+
     /// Enqueues texture draw command
     fn enqueue_texture_draw_command(
         &mut self,
@@ -142,6 +154,17 @@ impl<'ctxt> Dispatcher<'ctxt> {
             let scale = self.ctxt.world.get::<Scale>(id).copied();
 
             self.enqueue_texture_draw_command(position, rotation, scale, sprite);
+        }
+
+        if let Some(line) = self.ctxt.world.get::<Line>(id).copied() {
+            let position = self
+                .ctxt
+                .world
+                .get::<Position>(id)
+                .copied()
+                .expect("no position component on drawable entity");
+
+            self.enqueue_line_draw_command(position, line);
         }
     }
 

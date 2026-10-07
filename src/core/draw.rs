@@ -39,6 +39,16 @@ pub enum DrawCommand {
         rotation: f32,
         id: TextureId,
     },
+
+    /// Draws a line
+    Line {
+        x1: i32,
+        y1: i32,
+        x2: i32,
+        y2: i32,
+        thick: f32,
+        color: Color,
+    },
 }
 
 /// Defines a singe draw call context
@@ -103,6 +113,20 @@ impl<'ctxt> DrawCtxt<'ctxt> {
     /// Draws a circle
     fn draw_circle(&mut self, center_x: i32, center_y: i32, radius: f32, color: Color) {
         self.handle.draw_circle(center_x, center_y, radius, color);
+    }
+
+    /// Draws a line
+    fn draw_line(&mut self, x1: i32, y1: i32, x2: i32, y2: i32, thick: f32, color: Color) {
+        if thick != 1.0 {
+            self.handle.draw_line_ex(
+                Vector2::new(x1 as f32, y1 as f32),
+                Vector2::new(x2 as f32, y2 as f32),
+                thick,
+                color,
+            );
+        } else {
+            self.handle.draw_line(x1, y1, x2, y2, color);
+        }
     }
 
     /// Draws a texture without rotation
@@ -185,6 +209,14 @@ impl<'ctxt> DrawCtxt<'ctxt> {
                 radius,
                 color,
             } => self.draw_circle(center_x, center_y, radius, color),
+            DrawCommand::Line {
+                x1,
+                y1,
+                x2,
+                y2,
+                thick,
+                color,
+            } => self.draw_line(x1, y1, x2, y2, thick, color),
             DrawCommand::Texture {
                 x,
                 y,

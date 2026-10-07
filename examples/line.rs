@@ -1,0 +1,40 @@
+use rail::{
+    core::{
+        Game, State,
+        settings::{ClockSettings, DebugSettings, Settings, WindowSettings},
+    },
+    stage::basic::{Line, Position},
+};
+use raylib::ffi::Color;
+struct MyGame;
+
+impl Game for MyGame {
+    fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+        let _ = ctxt.world.spawn((
+            Position(360, 240),
+            Line {
+                x1: 10,
+                y1: 10,
+                x2: 200,
+                y2: 200,
+                thick: 5.0,
+                color: Color::BLUE,
+            },
+        ));
+    }
+
+    fn update(&mut self, _: &mut rail::core::ctxt::Ctxt) {}
+}
+
+fn main() {
+    let game = MyGame;
+    let mut state = State::new(
+        game,
+        Settings::new(
+            ClockSettings::new(30.0),
+            WindowSettings::new("Texture", 720, 480),
+            DebugSettings,
+        ),
+    );
+    state.start_game();
+}
