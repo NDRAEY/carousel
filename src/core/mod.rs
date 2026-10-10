@@ -9,6 +9,7 @@ pub mod clock;
 pub mod ctxt;
 pub mod dispatch;
 pub mod draw;
+pub mod physics;
 pub mod settings;
 
 use crate::core::{ctxt::Ctxt, dispatch::Dispatcher, settings::Settings};

@@ -22,7 +22,7 @@ pub enum AudioCommand {
     Clean,
 }
 
-/// Defines an audio context
+/// Defines an audio context that manages all the stage audio
 pub struct AudioCtxt {
     /// An audio sink
     sink: MixerDeviceSink,

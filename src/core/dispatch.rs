@@ -4,9 +4,13 @@ use crate::{
         audio::AudioCommand,
         ctxt::Ctxt,
         draw::{DrawCommand, DrawCtxt},
+        physics::{PhysicsCommand, PhysicsStepCtxt},
     },
     ecs::entity::EntityId,
-    stage::basic::{Audio, Line, Order, Position, Rotation, Scale, Shape, ShapeKind, Sprite},
+    stage::{
+        basic::{Audio, Line, Order, Position, Rotation, Scale, Shape, ShapeKind, Sprite},
+        physics::Body,
+    },
 };
 use raylib::ffi::Color;
 
@@ -20,6 +24,9 @@ pub struct Dispatcher<'ctxt> {
 
     /// Audio commands queue
     audio_commands: Vec<AudioCommand>,
+
+    /// Physics commands queue
+    physics_commands: Vec<PhysicsCommand>,
 }
 
 /// Dispatcher implementation
@@ -30,6 +37,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
             ctxt,
             draw_commands: Vec::new(),
             audio_commands: Vec::new(),
+            physics_commands: Vec::new(),
         }
     }
 
@@ -49,7 +57,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
                 (width as f32 * scale.0) as i32,
                 (height as f32 * scale.0) as i32,
             ),
-            None => todo!(),
+            None => (width, height),
         };
 
         // Preparing rotation with fallback to zero
@@ -134,18 +142,6 @@ impl<'ctxt> Dispatcher<'ctxt> {
         });
     }
 
-    /// Enqueues audio play command
-    fn enqueue_audio_play_command(&mut self, id: AudioId) {
-        let audio = self
-            .ctxt
-            .assets
-            .get_audio(id)
-            .expect(&format!("no audio matching id: `{id:?}`"))
-            .clone();
-
-        self.audio_commands.push(AudioCommand::Play(audio));
-    }
-
     /// Collects an entity draw commands
     fn collect_entity_draw_commands(&mut self, id: EntityId) {
         if let Some(shape) = self.ctxt.world.get::<Shape>(id).copied() {
@@ -186,7 +182,19 @@ impl<'ctxt> Dispatcher<'ctxt> {
         }
     }
 
-    /// Collects an entitiy audio commands
+    /// Enqueues audio play command
+    fn enqueue_audio_play_command(&mut self, id: AudioId) {
+        let audio = self
+            .ctxt
+            .assets
+            .get_audio(id)
+            .expect(&format!("no audio matching id: `{id:?}`"))
+            .clone();
+
+        self.audio_commands.push(AudioCommand::Play(audio));
+    }
+
+    /// Collects an entity audio commands
     fn collect_entity_audio_commands(&mut self, id: EntityId) {
         if let Some(audio) = self.ctxt.world.get::<Audio>(id).copied() {
             self.enqueue_audio_play_command(audio.0);
@@ -194,9 +202,26 @@ impl<'ctxt> Dispatcher<'ctxt> {
         }
     }
 
+    /// Enqueues physics rigid body register command
+    fn enqueue_physics_body_register_command(&mut self, id: EntityId, rb: Body) {
+        self.physics_commands.push(PhysicsCommand::Body {
+            id,
+            is_fixed: rb.is_fixed,
+            shape: rb.shape,
+            restitution: rb.restitution,
+        })
+    }
+
+    /// Collects an entity physics commands
+    fn collect_entity_physics_commands(&mut self, id: EntityId) {
+        if let Some(rb) = self.ctxt.world.get::<Body>(id).copied() {
+            self.enqueue_physics_body_register_command(id, rb);
+        }
+    }
+
     /// Queries all the drawable entities sorted by order component
     fn query_draw_entities(&mut self) -> Vec<EntityId> {
-        let mut entities = self.ctxt.world.query_any::<(Position,)>();
+        let mut entities = self.ctxt.world.query_one::<Position>();
         entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
         entities
     }
@@ -214,7 +239,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
 
     /// Queries all the playable entities sorted by order component
     fn query_audio_entities(&mut self) -> Vec<EntityId> {
-        let mut entities = self.ctxt.world.query_any::<(Audio,)>();
+        let mut entities = self.ctxt.world.query_one::<Audio>();
         entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
         entities
     }
@@ -228,10 +253,27 @@ impl<'ctxt> Dispatcher<'ctxt> {
         }
     }
 
+    /// Queries all the physics entities sorted by order component
+    fn query_physics_entities(&mut self) -> Vec<EntityId> {
+        let mut entities = self.ctxt.world.query_one::<Body>();
+        entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
+        entities
+    }
+
+    /// Collects all the physics commands
+    fn collect_physics_commands(&mut self) {
+        for entity in self.query_physics_entities() {
+            self.collect_entity_physics_commands(entity)
+        }
+
+        self.physics_commands.push(PhysicsCommand::Step);
+    }
+
     /// Collects all the entities commands
     pub fn collect(&mut self) {
         self.collect_draw_commands();
         self.collect_audio_commands();
+        self.collect_physics_commands();
     }
 
     /// Dispatches all the draw commands
@@ -248,9 +290,18 @@ impl<'ctxt> Dispatcher<'ctxt> {
         audio_ctxt.perform(audio_commands);
     }
 
+    /// Dispatches all the physics commands
+    fn dispatch_physics_commands(&mut self) {
+        let physics_ctxt = &mut self.ctxt.physics;
+        let mut physics_step_ctxt = PhysicsStepCtxt::new(&mut self.ctxt.world, physics_ctxt);
+        let physics_commands = std::mem::take(&mut self.physics_commands);
+        physics_step_ctxt.perform(physics_commands);
+    }
+
     /// Dispatches all the entities updates
     pub fn dispatch(&mut self) {
         self.dispatch_draw_commands();
         self.dispatch_audio_commands();
+        self.dispatch_physics_commands();
     }
 }

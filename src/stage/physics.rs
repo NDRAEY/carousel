@@ -1,0 +1,26 @@
+/// Defines a body shape
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub enum BodyShape {
+    Ball(f32),
+    Cuboid(f32, f32),
+}
+
+/// Defines a collider component
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub struct Body {
+    pub(crate) shape: BodyShape,
+    pub(crate) is_fixed: bool,
+    pub(crate) restitution: f32,
+}
+
+/// Body implementation
+impl Body {
+    /// Creates a new body
+    pub fn new(shape: BodyShape, is_fixed: bool, restitution: f32) -> Self {
+        Self {
+            shape,
+            is_fixed,
+            restitution,
+        }
+    }
+}

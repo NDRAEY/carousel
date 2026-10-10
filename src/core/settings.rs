@@ -34,6 +34,15 @@ impl ClockSettings {
     }
 }
 
+/// Default implementation for clock settings
+impl Default for ClockSettings {
+    fn default() -> Self {
+        Self {
+            ticks_per_second: 60.0,
+        }
+    }
+}
+
 /// Defines draw settings
 #[derive(Clone, Copy)]
 pub struct DrawSettings {
@@ -66,12 +75,38 @@ impl StageSettings {
 #[derive(Clone, Copy)]
 pub struct DebugSettings;
 
+/// Defines physics settings
+#[derive(Clone, Copy)]
+pub struct PhysicsSettings {
+    pub gravity: (f32, f32),
+    pub dt: f32,
+}
+
+/// Physics settings implementation
+impl PhysicsSettings {
+    /// Creates new physics settings
+    pub fn new(gravity: (f32, f32), dt: f32) -> Self {
+        Self { gravity, dt }
+    }
+}
+
+/// Default implementation for physics settings
+impl Default for PhysicsSettings {
+    fn default() -> Self {
+        Self {
+            gravity: (0.0, 9.81),
+            dt: 1.0 / 6.0,
+        }
+    }
+}
+
 /// Defines start engine settings
 #[derive(Clone, Copy)]
 pub struct Settings {
     pub clock: ClockSettings,
     pub window: WindowSettings,
     pub stage: StageSettings,
+    pub physics: PhysicsSettings,
     pub debug: DebugSettings,
 }
 
@@ -82,12 +117,14 @@ impl Settings {
         clock: ClockSettings,
         window: WindowSettings,
         stage: StageSettings,
+        physics: PhysicsSettings,
         debug: DebugSettings,
     ) -> Self {
         Self {
             clock,
             window,
             stage,
+            physics,
             debug,
         }
     }

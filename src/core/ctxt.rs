@@ -3,6 +3,7 @@ use crate::{
         assets::{AssetsCtxt, AudioError, AudioId, TextureError, TextureId},
         audio::{Audio, AudioCtxt},
         clock::Clock,
+        physics::PhysicsCtxt,
         settings::{Settings, StageSettings, WindowSettings},
     },
     ecs::World,
@@ -89,6 +90,9 @@ pub struct Ctxt {
 
     /// Stage context
     pub(crate) stage: StageCtxt,
+
+    /// Physics context
+    pub(crate) physics: PhysicsCtxt,
 }
 
 /// Engine context implementation
@@ -102,6 +106,7 @@ impl Ctxt {
             audio: AudioCtxt::new(),
             assets: AssetsCtxt::new(),
             stage: StageCtxt::new(settings.stage),
+            physics: PhysicsCtxt::new(settings.physics),
         }
     }
 
