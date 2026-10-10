@@ -158,7 +158,6 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
             BodyShape::Ball(r) => ColliderBuilder::ball(r),
             BodyShape::Cuboid(w, h) => ColliderBuilder::cuboid(w / 2.0, h / 2.0),
         }
-        .contact_skin(0.05)
     }
 
     /// Registers an entity body
