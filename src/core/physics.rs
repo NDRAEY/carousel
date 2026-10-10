@@ -136,22 +136,6 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
         }
     }
 
-    /// Calculates rapier pose 2d from body shape, position and rotation
-    fn calculate_rapier_pose2(shape: BodyShape, position: Position, rotation: Rotation) -> Pose2 {
-        // Calculating half width and height for cuboid
-        // and returning same width and height for ball
-        let (half_width, half_height) = Self::body_shape_halfs(shape);
-
-        // Calculating pose
-        Pose2::new(
-            Vec2::new(
-                position.0 as f32 + half_width,
-                position.1 as f32 + half_height,
-            ),
-            rotation.0,
-        )
-    }
-
     /// Converts shape to collider builder
     fn shape_to_collider_builder(shape: BodyShape) -> ColliderBuilder {
         match shape {
@@ -167,7 +151,10 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
         let rotation = self.rotation_of(id).clone();
 
         // Calculating rapier's pose
-        let pose = Self::calculate_rapier_pose2(shape, position, rotation);
+        let pose = Pose2::new(
+            Vec2::new(position.0 as f32, position.1 as f32),
+            rotation.0.to_radians(),
+        );
 
         // Preparing collider builder
         let collider_builder = Self::shape_to_collider_builder(shape);
@@ -188,16 +175,6 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
         );
     }
 
-    /// Calculates half width and height of collider shape
-    fn collider_shape_halfs(shape: &dyn Shape) -> (f32, f32) {
-        if let Some(cuboid) = shape.as_cuboid() {
-            (cuboid.half_extents.x, cuboid.half_extents.y)
-        } else {
-            let ball = shape.as_ball().unwrap();
-            (ball.radius / 2.0, ball.radius / 2.0)
-        }
-    }
-
     /// Performs physics step and returns new entity's positions
     fn step(&mut self) {
         // 0. Performing physics step
@@ -212,13 +189,10 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
             // Getting rigid body pose
             let pose = *rb.position();
 
-            // Calculating half width and height
-            let (half_width, half_height) = Self::collider_shape_halfs(col.shape());
-
             // 1.0 Updating entity position
             let position = self.mut_position_of(id);
-            position.0 = (pose.translation.x - half_width).round() as i32;
-            position.1 = (pose.translation.y - half_height).round() as i32;
+            position.0 = pose.translation.x as i32;
+            position.1 = pose.translation.y as i32;
 
             // 1.1 Updating entity position
             let rotation = self.mut_rotation_of(id);

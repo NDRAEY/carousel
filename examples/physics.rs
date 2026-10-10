@@ -71,7 +71,7 @@ impl Game for MyGame {
             Body::new(BodyShape::Cuboid(100.0, 20.0), false, 1.5),
         ));
         let _ = ctxt.world.spawn((
-            Position(210, 400),
+            Position(360, 400),
             Rotation(0.0),
             Shape(
                 ShapeKind::Rect {

@@ -85,7 +85,8 @@ impl<'ctxt> DrawCtxt<'ctxt> {
         height: i32,
         color: Color,
     ) {
-        self.handle.draw_rectangle(x, y, width, height, color);
+        self.handle
+            .draw_rectangle(x - width / 2, y - height / 2, width, height, color);
     }
 
     /// Draws a rectangle with rotation
@@ -145,13 +146,21 @@ impl<'ctxt> DrawCtxt<'ctxt> {
         if scale != 1.0 {
             self.handle.draw_texture_ex(
                 texture,
-                Vector2::new(x as f32, y as f32),
+                Vector2::new(
+                    (x - texture.width / 2) as f32,
+                    (y - texture.height / 2) as f32,
+                ),
                 0.0,
                 scale,
                 Color::WHITE,
             );
         } else {
-            self.handle.draw_texture(texture, x, y, Color::WHITE);
+            self.handle.draw_texture(
+                texture,
+                x - texture.width / 2,
+                y - texture.height / 2,
+                Color::WHITE,
+            );
         }
     }
 
@@ -172,7 +181,10 @@ impl<'ctxt> DrawCtxt<'ctxt> {
         if scale != 1.0 {
             self.handle.draw_texture_ex(
                 texture,
-                Vector2::new(x as f32, y as f32),
+                Vector2::new(
+                    x as f32 - (texture.width as f32 * scale),
+                    y as f32 - (texture.height as f32 * scale),
+                ),
                 rotation,
                 scale,
                 Color::WHITE,
