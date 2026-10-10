@@ -1,10 +1,12 @@
 use crate::{
     core::{
+        assets::AudioId,
+        audio::AudioCommand,
         ctxt::Ctxt,
         draw::{DrawCommand, DrawCtxt},
     },
     ecs::entity::EntityId,
-    stage::basic::{Line, Order, Position, Rotation, Scale, Shape, ShapeKind, Sprite},
+    stage::basic::{Audio, Line, Order, Position, Rotation, Scale, Shape, ShapeKind, Sprite},
 };
 use raylib::ffi::Color;
 
@@ -15,6 +17,9 @@ pub struct Dispatcher<'ctxt> {
 
     /// Draw commands queue
     draw_commands: Vec<DrawCommand>,
+
+    /// Audio commands queue
+    audio_commands: Vec<AudioCommand>,
 }
 
 /// Dispatcher implementation
@@ -24,6 +29,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
         Self {
             ctxt,
             draw_commands: Vec::new(),
+            audio_commands: Vec::new(),
         }
     }
 
@@ -128,6 +134,18 @@ impl<'ctxt> Dispatcher<'ctxt> {
         });
     }
 
+    /// Enqueues audio play command
+    fn enqueue_audio_play_command(&mut self, id: AudioId) {
+        let audio = self
+            .ctxt
+            .assets
+            .get_audio(id)
+            .expect(&format!("no audio matching id: `{id:?}`"))
+            .clone();
+
+        self.audio_commands.push(AudioCommand::Play(audio));
+    }
+
     /// Collects an entity draw commands
     fn collect_entity_draw_commands(&mut self, id: EntityId) {
         if let Some(shape) = self.ctxt.world.get::<Shape>(id).copied() {
@@ -168,9 +186,17 @@ impl<'ctxt> Dispatcher<'ctxt> {
         }
     }
 
-    /// Queries all the entities sorted by order component
-    fn query_entities(&mut self) -> Vec<EntityId> {
-        let mut entities = self.ctxt.world.query_one::<Position>();
+    /// Collects an entitiy audio commands
+    fn collect_entity_audio_commands(&mut self, id: EntityId) {
+        if let Some(audio) = self.ctxt.world.get::<Audio>(id).copied() {
+            self.enqueue_audio_play_command(audio.0);
+            self.ctxt.world.despawn(id);
+        }
+    }
+
+    /// Queries all the drawable entities sorted by order component
+    fn query_draw_entities(&mut self) -> Vec<EntityId> {
+        let mut entities = self.ctxt.world.query_any::<(Position,)>();
         entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
         entities
     }
@@ -181,26 +207,50 @@ impl<'ctxt> Dispatcher<'ctxt> {
             self.ctxt.stage.settings.draw.background_color,
         ));
 
-        for entity in self.query_entities() {
+        for entity in self.query_draw_entities() {
             self.collect_entity_draw_commands(entity)
+        }
+    }
+
+    /// Queries all the playable entities sorted by order component
+    fn query_audio_entities(&mut self) -> Vec<EntityId> {
+        let mut entities = self.ctxt.world.query_any::<(Audio,)>();
+        entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
+        entities
+    }
+
+    /// Collects all the audio commands
+    fn collect_audio_commands(&mut self) {
+        self.audio_commands.push(AudioCommand::Clean);
+
+        for entity in self.query_audio_entities() {
+            self.collect_entity_audio_commands(entity)
         }
     }
 
     /// Collects all the entities commands
     pub fn collect(&mut self) {
-        self.collect_draw_commands()
+        self.collect_draw_commands();
+        self.collect_audio_commands();
     }
 
     /// Dispatches all the draw commands
     fn dispatch_draw_commands(&mut self) {
         let mut draw_ctxt = DrawCtxt::new(self.ctxt);
         let draw_commands = std::mem::take(&mut self.draw_commands);
-
         draw_ctxt.perform(draw_commands);
+    }
+
+    /// Dispatches all the audio commands
+    fn dispatch_audio_commands(&mut self) {
+        let audio_ctxt = &mut self.ctxt.audio;
+        let audio_commands = std::mem::take(&mut self.audio_commands);
+        audio_ctxt.perform(audio_commands);
     }
 
     /// Dispatches all the entities updates
     pub fn dispatch(&mut self) {
-        self.dispatch_draw_commands()
+        self.dispatch_draw_commands();
+        self.dispatch_audio_commands();
     }
 }

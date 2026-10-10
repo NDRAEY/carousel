@@ -1,6 +1,6 @@
 use raylib::ffi::Color;
 
-use crate::core::assets::TextureId;
+use crate::core::assets::{AudioId, TextureId};
 
 /// Defines a position component
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -43,3 +43,7 @@ pub struct Line {
     pub thick: f32,
     pub color: Color,
 }
+
+/// Defines an sound component
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub struct Audio(pub AudioId);

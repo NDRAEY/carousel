@@ -1,12 +1,18 @@
 use raylib::{
-    error::{InvalidImageError, LoadTextureError},
+    error::{InvalidImageError, LoadSoundError, LoadTextureError},
     texture::Texture2D,
 };
 use std::io;
 
+use crate::core::audio::Audio;
+
 /// Defines a texture asset identifier
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TextureId(pub usize);
+
+/// Defines an audio asset identifier
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct AudioId(pub usize);
 
 /// Defines a texture error
 #[derive(Debug)]
@@ -16,6 +22,13 @@ pub enum TextureError {
     TextureLoad(LoadTextureError),
 }
 
+/// Defines an audio error
+#[derive(Debug)]
+pub enum AudioError {
+    IO(io::Error),
+    SoundLoad(LoadSoundError),
+}
+
 /// Defines an asset error
 #[derive(Debug)]
 pub enum AssetError {
@@ -23,9 +36,15 @@ pub enum AssetError {
 }
 
 /// Defines an assets storage and manager
+///
+/// # Lifetimes
+/// 'a: engine state lifetime
 pub struct AssetsCtxt {
     /// Textures cache
     textures: Vec<Texture2D>,
+
+    /// Audios cache
+    audios: Vec<Audio>,
 }
 
 /// Assets context implementation
@@ -34,6 +53,7 @@ impl AssetsCtxt {
     pub(crate) fn new() -> Self {
         Self {
             textures: Vec::new(),
+            audios: Vec::new(),
         }
     }
 
@@ -45,10 +65,25 @@ impl AssetsCtxt {
     }
 
     /// Returns a texture by identifier
-    pub(crate) fn get_texture(&self, texture_id: TextureId) -> Result<&Texture2D, AssetError> {
-        match self.textures.get(texture_id.0) {
+    pub(crate) fn get_texture(&self, id: TextureId) -> Result<&Texture2D, AssetError> {
+        match self.textures.get(id.0) {
             Some(texture) => Ok(texture),
-            None => Err(AssetError::NoAssetFound(texture_id.0)),
+            None => Err(AssetError::NoAssetFound(id.0)),
+        }
+    }
+
+    /// Inserts a new audio and returns audio id
+    pub(crate) fn insert_audio(&mut self, audio: Audio) -> AudioId {
+        let id = self.audios.len();
+        self.audios.insert(id, audio);
+        AudioId(id)
+    }
+
+    /// Returns an audio by identifier
+    pub(crate) fn get_audio(&self, id: AudioId) -> Result<&Audio, AssetError> {
+        match self.audios.get(id.0) {
+            Some(audio) => Ok(audio),
+            None => Err(AssetError::NoAssetFound(id.0)),
         }
     }
 }

@@ -1,6 +1,7 @@
 use crate::{
     core::{
-        assets::{AssetsCtxt, TextureError, TextureId},
+        assets::{AssetsCtxt, AudioError, AudioId, TextureError, TextureId},
+        audio::{Audio, AudioCtxt},
         clock::Clock,
         settings::{Settings, StageSettings, WindowSettings},
     },
@@ -12,7 +13,7 @@ use raylib::{
     ffi::{KeyboardKey, MouseButton},
     texture::{Image, Texture2D},
 };
-use std::path::PathBuf;
+use std::{fs, io, path::PathBuf, sync::Arc};
 
 /// Defines a raylib context that contains
 /// all necessary information to communicate with raylib
@@ -66,6 +67,10 @@ impl StageCtxt {
 
 /// Defines an engine context that is passed
 /// to user program to communicate with an engine
+///
+/// # Lifetimes
+/// 'a: engine state lifetime
+///
 pub struct Ctxt {
     /// An `ECS` world
     pub world: World,
@@ -75,6 +80,9 @@ pub struct Ctxt {
 
     /// A raylib context
     pub(crate) raylib: RaylibCtxt,
+
+    /// An audio context
+    pub(crate) audio: AudioCtxt,
 
     /// Assets context
     pub(crate) assets: AssetsCtxt,
@@ -91,6 +99,7 @@ impl Ctxt {
             world: World::new(),
             clock: Clock::new(settings.clock),
             raylib: RaylibCtxt::new(settings.window),
+            audio: AudioCtxt::new(),
             assets: AssetsCtxt::new(),
             stage: StageCtxt::new(settings.stage),
         }
@@ -98,11 +107,27 @@ impl Ctxt {
 
     /// Loads a texture and returns its id
     pub fn texture(&mut self, path: PathBuf) -> Result<TextureId, TextureError> {
-        let image = Image::load_image(&path.to_string_lossy())
-            .map_err(|e| TextureError::InvalidImage(e))?;
-        let texture = self.raylib.load_texture(image)?;
-        let id = self.assets.insert_texture(texture);
-        Ok(id)
+        if path.exists() {
+            let image = Image::load_image(&path.to_string_lossy())
+                .map_err(|e| TextureError::InvalidImage(e))?;
+            let texture = self.raylib.load_texture(image)?;
+            let id = self.assets.insert_texture(texture);
+            Ok(id)
+        } else {
+            Err(TextureError::IO(io::Error::from(io::ErrorKind::NotFound)))
+        }
+    }
+
+    /// Loads an audio and returns its id
+    pub fn audio(&mut self, path: PathBuf) -> Result<AudioId, AudioError> {
+        match fs::read(path) {
+            Ok(data) => {
+                let audio = Audio(Arc::new(data));
+                let id = self.assets.insert_audio(audio);
+                Ok(id)
+            }
+            Err(e) => Err(AudioError::IO(e)),
+        }
     }
 
     /// Returns true if key is down

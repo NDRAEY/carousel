@@ -1,0 +1,37 @@
+use rail::{
+    core::{
+        Game, State,
+        settings::{
+            ClockSettings, DebugSettings, DrawSettings, Settings, StageSettings, WindowSettings,
+        },
+    },
+    stage::basic::Audio,
+};
+use raylib::ffi::Color;
+use std::path::PathBuf;
+
+struct MyGame;
+impl Game for MyGame {
+    fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+        let sound = ctxt
+            .audio(PathBuf::from("examples/assets/megalovania.mp3"))
+            .unwrap();
+        let _ = ctxt.world.spawn((Audio(sound),));
+    }
+
+    fn update(&mut self, _: &mut rail::core::ctxt::Ctxt) {}
+}
+
+fn main() {
+    let game = MyGame;
+    let mut state = State::new(
+        game,
+        Settings::new(
+            ClockSettings::new(30.0),
+            WindowSettings::new("Hello, world", 720, 480),
+            StageSettings::new(DrawSettings::new(Color::WHITE)),
+            DebugSettings,
+        ),
+    );
+    state.start_game();
+}
