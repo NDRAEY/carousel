@@ -221,6 +221,36 @@ impl PhysicsCtxt {
         rb.angvel()
     }
 
+    /// Sets position of a body from a position and a rotation in radians
+    pub fn set_position(&mut self, id: EntityId, pos: (f32, f32), rot: f32) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.set_position(Pose2::new(Vec2::new(pos.0, pos.1), rot), true);
+    }
+
+    /// Sets pose for a body
+    pub fn set_pose(&mut self, id: EntityId, pose: Pose2) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.set_position(pose, true);
+    }
+
+    /// Returns absolute position of a body
+    pub fn get_position(&mut self, id: EntityId) -> Pose2 {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        *rb.position()
+    }
+
     /// Returns whether there is a collision between physical bodies
     pub fn collides(&mut self, a: EntityId, b: EntityId) -> bool {
         let a = self
