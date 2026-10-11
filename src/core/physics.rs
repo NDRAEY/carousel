@@ -312,10 +312,14 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
         let Self { world, ctxt } = self;
 
         // Iterating over handles for sync
+        let mut for_removal = Vec::new();
         for (id, handles) in ctxt.handles.iter_mut() {
             // Getting entity body, position and rotation
-            let (body, position, rotation) = (
-                world.get::<Body>(*id).unwrap(),
+            let Some(body) = world.get::<Body>(*id) else {
+                for_removal.push(*id);
+                return;
+            };
+            let (position, rotation) = (
                 world
                     .get::<Position>(*id)
                     .expect("no position component on physics body"),
@@ -366,6 +370,14 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
             // Updating sync info
             handles.synced_pose = now.0;
             handles.synced_body = now.1;
+        }
+
+        // Removing entities marked for removal
+        for entity in for_removal {
+            let handles = self.ctxt.handles.get(&entity).unwrap();
+            self.ctxt.world.remove_body(handles.rb);
+            self.ctxt.world.remove_collider(handles.col);
+            self.ctxt.handles.remove(&entity);
         }
     }
 
