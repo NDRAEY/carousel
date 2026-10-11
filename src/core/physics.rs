@@ -688,7 +688,7 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
             // Getting entity body, position and rotation
             let Some(body) = world.get::<Body>(*id) else {
                 for_removal.push(*id);
-                return;
+                continue;
             };
             let (position, rotation) = (
                 world
