@@ -4,7 +4,6 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-glam = "0.34.0"
 rapier2d = "0.36.1"
 raylib = "6.0.0"
 rodio = "0.22.2"
