@@ -21,7 +21,19 @@ pub struct Order(pub usize);
 /// Defines a shape kind
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub enum ShapeKind {
-    Rect { width: i32, height: i32 },
+    Rect {
+        width: i32,
+        height: i32,
+    },
+    Triangle {
+        v1: (i32, i32),
+        v2: (i32, i32),
+        v3: (i32, i32),
+    },
+    Poly {
+        sides: i32,
+        radius: f32,
+    },
     Circle(f32),
 }
 

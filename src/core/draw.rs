@@ -24,6 +24,24 @@ pub enum DrawCommand {
         color: Color,
     },
 
+    /// Draws a triangle
+    Triangle {
+        v1: (i32, i32),
+        v2: (i32, i32),
+        v3: (i32, i32),
+        color: Color,
+    },
+
+    /// Draws a polygon
+    Poly {
+        x: i32,
+        y: i32,
+        sides: i32,
+        radius: f32,
+        rotation: f32,
+        color: Color,
+    },
+
     /// Draws a circle
     Circle {
         center_x: i32,
@@ -115,6 +133,27 @@ impl<'ctxt> DrawCtxt<'ctxt> {
         } else {
             self.draw_rect_without_rotation(x, y, width, height, color)
         }
+    }
+
+    /// Draws a triangle
+    fn draw_triangle(&mut self, v1: (i32, i32), v2: (i32, i32), v3: (i32, i32), color: Color) {
+        self.handle.draw_triangle(
+            Vector2::new(v1.0 as f32, v1.1 as f32),
+            Vector2::new(v2.0 as f32, v2.1 as f32),
+            Vector2::new(v3.0 as f32, v3.1 as f32),
+            color,
+        );
+    }
+
+    /// Draws a polygon
+    fn draw_poly(&mut self, x: i32, y: i32, sides: i32, radius: f32, rotation: f32, color: Color) {
+        self.handle.draw_poly(
+            Vector2::new(x as f32, y as f32),
+            sides,
+            radius,
+            rotation,
+            color,
+        )
     }
 
     /// Draws a circle
@@ -221,6 +260,15 @@ impl<'ctxt> DrawCtxt<'ctxt> {
                 rotation,
                 color,
             } => self.draw_rect(x, y, width, height, rotation, color),
+            DrawCommand::Triangle { v1, v2, v3, color } => self.draw_triangle(v1, v2, v3, color),
+            DrawCommand::Poly {
+                x,
+                y,
+                sides,
+                radius,
+                rotation,
+                color,
+            } => self.draw_poly(x, y, sides, radius, rotation, color),
             DrawCommand::Circle {
                 center_x,
                 center_y,

@@ -73,6 +73,42 @@ impl<'ctxt> Dispatcher<'ctxt> {
         });
     }
 
+    /// Enqueues triangle draw command
+    fn enqueue_triangle_draw_command(
+        &mut self,
+        position: Position,
+        v1: (i32, i32),
+        v2: (i32, i32),
+        v3: (i32, i32),
+        color: Color,
+    ) {
+        self.draw_commands.push(DrawCommand::Triangle {
+            v1: (v1.0 + position.0, v1.1 + position.1),
+            v2: (v2.0 + position.0, v2.1 + position.1),
+            v3: (v3.0 + position.0, v3.1 + position.1),
+            color,
+        });
+    }
+
+    /// Enqueues polygon draw command
+    fn enqueue_poly_draw_command(
+        &mut self,
+        position: Position,
+        sides: i32,
+        radius: f32,
+        rotation: Option<Rotation>,
+        color: Color,
+    ) {
+        self.draw_commands.push(DrawCommand::Poly {
+            x: position.0,
+            y: position.1,
+            sides,
+            radius,
+            rotation: rotation.map(|it| it.0).unwrap_or(0.0),
+            color,
+        });
+    }
+
     /// Enqueues cirlce shape draw command
     fn enqueue_cirlce_draw_command(
         &mut self,
@@ -106,6 +142,13 @@ impl<'ctxt> Dispatcher<'ctxt> {
         match shape.0 {
             ShapeKind::Rect { width, height } => {
                 self.enqueue_rect_draw_command(position, rotation, scale, width, height, shape.1)
+            }
+
+            ShapeKind::Triangle { v1, v2, v3 } => {
+                self.enqueue_triangle_draw_command(position, v1, v2, v3, shape.1)
+            }
+            ShapeKind::Poly { sides, radius } => {
+                self.enqueue_poly_draw_command(position, sides, radius, rotation, shape.1)
             }
             ShapeKind::Circle(radius) => {
                 self.enqueue_cirlce_draw_command(position, scale, radius, shape.1)

@@ -15,6 +15,7 @@ pub mod settings;
 use crate::core::{ctxt::Ctxt, dispatch::Dispatcher, settings::Settings};
 
 /// Represents the current state of the engine
+/// Owns a game and engine context
 pub struct State<G: Game> {
     /// A game itself
     game: G,
