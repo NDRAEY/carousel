@@ -3,11 +3,11 @@ use crate::{
     ecs::{World, entity::EntityId},
     stage::{
         basic::{Position, Rotation},
-        physics::{BodyKind, BodyShape},
+        physics::{Body, BodyKind, BodyShape},
     },
 };
 use rapier2d::{
-    dynamics::{RigidBody, RigidBodyBuilder, RigidBodyHandle},
+    dynamics::{RigidBody, RigidBodyBuilder, RigidBodyHandle, RigidBodyType},
     geometry::{Collider, ColliderBuilder, ColliderHandle},
     math::{Pose2, Vec2},
     pipeline::PhysicsWorld,
@@ -16,10 +16,19 @@ use std::collections::HashMap;
 
 /// Defines a synced pose for world from physics world
 #[derive(Clone, Copy, PartialEq)]
-struct Synced {
+struct SyncedPose {
     x: i32,
     y: i32,
     deg: f32,
+}
+
+/// Defines a synced body for world from physics world
+#[derive(Clone, Copy, PartialEq)]
+struct SyncedBody {
+    kind: BodyKind,
+    is_sensor: bool,
+    restitution: f32,
+    density: f32,
 }
 
 /// Defines a body handles
@@ -28,8 +37,11 @@ struct BodyHandles {
     rb: RigidBodyHandle,
     col: ColliderHandle,
 
-    /// Last synchronized position
-    synced: Synced,
+    /// Last synchronized pose
+    synced_pose: SyncedPose,
+
+    /// Last synchronized body
+    synced_body: SyncedBody,
 }
 
 /// Defines a single command for physics step context
@@ -78,7 +90,13 @@ impl PhysicsCtxt {
     }
 
     /// Inserts a body
-    fn insert(&mut self, id: EntityId, body: (RigidBody, Collider), pose: Synced) {
+    fn insert(
+        &mut self,
+        id: EntityId,
+        body: (RigidBody, Collider),
+        synced_pose: SyncedPose,
+        synced_body: SyncedBody,
+    ) {
         // If body is not already registered
         if !self.handles.contains_key(&id) {
             let handles = self.world.insert(body.0, body.1);
@@ -87,7 +105,8 @@ impl PhysicsCtxt {
                 BodyHandles {
                     rb: handles.0,
                     col: handles.1,
-                    synced: pose,
+                    synced_pose,
+                    synced_body,
                 },
             );
         }
@@ -260,23 +279,43 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
                     .sensor(is_sensor)
                     .build(),
             ),
-            Synced {
+            SyncedPose {
                 x: position.0,
                 y: position.1,
                 deg: rotation.0,
             },
+            SyncedBody {
+                kind,
+                is_sensor,
+                restitution,
+                density,
+            },
         );
     }
 
+    /// Converts body kind to body type
+    fn kind_to_body_type(kind: BodyKind) -> RigidBodyType {
+        match kind {
+            BodyKind::Dynamic => RigidBodyType::Dynamic,
+            BodyKind::Fixed => RigidBodyType::Fixed,
+            BodyKind::Kinematic => RigidBodyType::KinematicPositionBased,
+        }
+    }
+
     /// Synchronizes ECS poses to a physics ones
+    ///
+    /// # Panics
+    /// Panics if no position or rotation component on physics body
+    ///
     fn sync_to_physics(&mut self) {
         // Deconstructing fields borrow to not clone handles
         let Self { world, ctxt } = self;
 
         // Iterating over handles for sync
         for (id, handles) in ctxt.handles.iter_mut() {
-            // Getting entity position and rotation
-            let (position, rotation) = (
+            // Getting entity body, position and rotation
+            let (body, position, rotation) = (
+                world.get::<Body>(*id).unwrap(),
                 world
                     .get::<Position>(*id)
                     .expect("no position component on physics body"),
@@ -286,34 +325,65 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
             );
 
             // Preparing new synced
-            let now = Synced {
-                x: position.0,
-                y: position.1,
-                deg: rotation.0,
-            };
+            let now = (
+                SyncedPose {
+                    x: position.0,
+                    y: position.1,
+                    deg: rotation.0,
+                },
+                SyncedBody {
+                    kind: body.kind,
+                    is_sensor: body.is_sensor,
+                    restitution: body.restitution,
+                    density: body.density,
+                },
+            );
 
             // Checking for changes in poses
-            if now == handles.synced {
+            if now == (handles.synced_pose, handles.synced_body) {
                 continue;
             }
 
             // Performing synchronization
             let rb = &mut ctxt.world.bodies[handles.rb];
             rb.set_position(
-                Pose2::new(Vec2::new(now.x as f32, now.y as f32), now.deg.to_radians()),
+                Pose2::new(
+                    Vec2::new(now.0.x as f32, now.0.y as f32),
+                    now.0.deg.to_radians(),
+                ),
                 true, // Waking up body
             );
+            let col = &mut ctxt.world.colliders[handles.col];
+            col.set_restitution(now.1.restitution);
+            col.set_density(now.1.density);
+            col.set_sensor(now.1.is_sensor);
 
             // Zeroing out linear and angular velocity
-            rb.set_linvel(Vec2::ZERO, false);
-            rb.set_angvel(0.0, false);
+            rb.set_linvel(Vec2::ZERO, true);
+            rb.set_angvel(0.0, true);
+            rb.set_body_type(Self::kind_to_body_type(now.1.kind), true);
 
             // Updating sync info
-            handles.synced = now;
+            handles.synced_pose = now.0;
+            handles.synced_body = now.1;
+        }
+    }
+
+    /// Converts body type to body kind
+    fn type_to_body_kind(kind: RigidBodyType) -> BodyKind {
+        match kind {
+            RigidBodyType::Dynamic => BodyKind::Dynamic,
+            RigidBodyType::Fixed => BodyKind::Fixed,
+            RigidBodyType::KinematicPositionBased => BodyKind::Kinematic,
+            other => panic!("`{other:?}` body type is not supported"),
         }
     }
 
     /// Synchronizes physics poses to a ECS ones
+    ///
+    /// # Panics
+    /// Panics if no position or rotation component on physics body
+    ///
     fn sync_from_physics(&mut self) {
         // Deconstructing fields borrow to not clone handles
         let Self { world, ctxt } = self;
@@ -322,6 +392,7 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
         for (id, handles) in ctxt.handles.iter_mut() {
             // Skipping sleeping and fixed bodies
             let body = &ctxt.world.bodies[handles.rb];
+            let col = &ctxt.world.colliders[handles.col];
             if body.is_fixed() || body.is_sleeping() {
                 continue;
             }
@@ -330,31 +401,46 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
             let pose = body.position();
 
             // Preparing new synced
-            let now = Synced {
-                x: pose.translation.x as i32,
-                y: pose.translation.y as i32,
-                deg: pose.rotation.angle().to_degrees(),
-            };
+            let now = (
+                SyncedPose {
+                    x: pose.translation.x as i32,
+                    y: pose.translation.y as i32,
+                    deg: pose.rotation.angle().to_degrees(),
+                },
+                SyncedBody {
+                    kind: Self::type_to_body_kind(body.body_type()),
+                    is_sensor: col.is_sensor(),
+                    restitution: col.restitution(),
+                    density: col.density(),
+                },
+            );
 
             // Checking for changes in poses
-            if now == handles.synced {
+            if now == (handles.synced_pose, handles.synced_body) {
                 continue;
             }
 
-            // Performing synchronization
+            // Performing pose synchronization
             let position = world
                 .get_mut::<Position>(*id)
                 .expect("no position component on physics body");
-            position.0 = now.x;
-            position.1 = now.y;
-
+            position.0 = now.0.x;
+            position.1 = now.0.y;
             let rotation = world
                 .get_mut::<Rotation>(*id)
                 .expect("no rotation component on physics body");
-            rotation.0 = now.deg;
+            rotation.0 = now.0.deg;
+
+            // Performing body synchronization
+            let body = world.get_mut::<Body>(*id).unwrap();
+            body.kind = now.1.kind;
+            body.density = now.1.density;
+            body.restitution = now.1.restitution;
+            body.is_sensor = now.1.is_sensor;
 
             // Updating sync info
-            handles.synced = now;
+            handles.synced_pose = now.0;
+            handles.synced_body = now.1;
         }
     }
 
