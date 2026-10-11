@@ -11,7 +11,7 @@ use rail::{
         physics::{Body, BodyShape},
     },
 };
-use raylib::ffi::Color;
+use raylib::ffi::{Color, MouseButton};
 
 struct MyGame;
 impl Game for MyGame {
@@ -84,7 +84,19 @@ impl Game for MyGame {
         ));
     }
 
-    fn update(&mut self, _: &mut rail::core::ctxt::Ctxt) {}
+    fn update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+        if ctxt.is_mouse_button_pressed(MouseButton::MOUSE_BUTTON_LEFT) {
+            for i in 0..10 {
+                let pos = ctxt.mouse_position();
+                let _ = ctxt.world.spawn((
+                    Position(pos.0 + i * 10, pos.1),
+                    Rotation(0.0),
+                    Shape(ShapeKind::Circle(10.0), Color::GREEN),
+                    Body::new(BodyShape::Ball(10.0), false, 1.5),
+                ));
+            }
+        }
+    }
 }
 
 fn main() {
