@@ -35,26 +35,36 @@ impl<G: Game> State<G> {
 
     /// Performs a game lifecycle step
     fn step(&mut self) {
-        // 0. Perform user's update function
+        // 0. Start clock tick
+        self.ctxt.clock.begin();
+
+        // 1. Perform user's update function
         self.game.update(&mut self.ctxt);
 
-        // 1. Preparing dispatcher
+        // 2. Preparing dispatcher
         let mut dispatcher = Dispatcher::new(&mut self.ctxt);
 
-        // 2. Collecting commands for dispatch
+        // 3. Collecting commands for dispatch
         dispatcher.collect();
 
-        // 3. Dispatching commands
+        // 4. Dispatching commands
         dispatcher.dispatch();
+
+        // 5. Perform user's late update function
+        self.game.late_update(&mut self.ctxt);
+
+        // 6. End clock tick
+        self.ctxt.clock.end();
     }
 
     /// Starts the game loop
     pub fn start_game(&mut self) {
         self.game.start(&mut self.ctxt);
+        self.step();
+        self.game.late_start(&mut self.ctxt);
+
         while !self.ctxt.raylib.handle.window_should_close() {
-            self.ctxt.clock.begin();
             self.step();
-            self.ctxt.clock.end();
         }
     }
 }
@@ -64,6 +74,12 @@ pub trait Game {
     /// Called once when the game starts.
     fn start(&mut self, ctxt: &mut Ctxt);
 
-    /// Called once per frame.
+    /// Called once after first update.
+    fn late_start(&mut self, _ctxt: &mut Ctxt) {}
+
+    /// Called once per frame before redraw.
     fn update(&mut self, ctxt: &mut Ctxt);
+
+    /// Called once per frame after redraw.
+    fn late_update(&mut self, _ctxt: &mut Ctxt) {}
 }

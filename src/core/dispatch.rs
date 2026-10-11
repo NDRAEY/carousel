@@ -206,7 +206,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
     fn enqueue_physics_body_register_command(&mut self, id: EntityId, body: Body) {
         self.physics_commands.push(PhysicsCommand::Body {
             id,
-            is_fixed: body.is_fixed,
+            kind: body.kind,
             is_sensor: body.is_sensor,
             shape: body.shape,
             restitution: body.restitution,

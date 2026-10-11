@@ -92,7 +92,7 @@ pub struct Ctxt {
     pub(crate) stage: StageCtxt,
 
     /// Physics context
-    pub(crate) physics: PhysicsCtxt,
+    pub physics: PhysicsCtxt,
 }
 
 /// Engine context implementation

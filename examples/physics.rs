@@ -8,7 +8,7 @@ use rail::{
     },
     stage::{
         basic::{Position, Rotation, Shape, ShapeKind},
-        physics::{Body, BodyShape},
+        physics::{Body, BodyKind, BodyShape},
     },
 };
 use raylib::ffi::{Color, MouseButton};
@@ -20,31 +20,31 @@ impl Game for MyGame {
             Position(360, 240),
             Rotation(0.0),
             Shape(ShapeKind::Circle(10.0), Color::GREEN),
-            Body::new(BodyShape::Ball(10.0), false, false, 1.5, 1.0),
+            Body::new(BodyShape::Ball(10.0), BodyKind::Dynamic, false, 1.5, 1.0),
         ));
         let _ = ctxt.world.spawn((
             Position(370, 250),
             Rotation(0.0),
             Shape(ShapeKind::Circle(10.0), Color::GREEN),
-            Body::new(BodyShape::Ball(10.0), false, false, 1.5, 1.0),
+            Body::new(BodyShape::Ball(10.0), BodyKind::Dynamic, false, 1.5, 1.0),
         ));
         let _ = ctxt.world.spawn((
             Position(380, 240),
             Rotation(0.0),
             Shape(ShapeKind::Circle(10.0), Color::GREEN),
-            Body::new(BodyShape::Ball(10.0), false, false, 1.5, 1.0),
+            Body::new(BodyShape::Ball(10.0), BodyKind::Dynamic, false, 1.5, 1.0),
         ));
         let _ = ctxt.world.spawn((
             Position(390, 240),
             Rotation(0.0),
             Shape(ShapeKind::Circle(10.0), Color::GREEN),
-            Body::new(BodyShape::Ball(10.0), false, false, 1.5, 1.0),
+            Body::new(BodyShape::Ball(10.0), BodyKind::Dynamic, false, 1.5, 1.0),
         ));
         let _ = ctxt.world.spawn((
             Position(400, 240),
             Rotation(0.0),
             Shape(ShapeKind::Circle(10.0), Color::GREEN),
-            Body::new(BodyShape::Ball(10.0), false, false, 1.5, 1.0),
+            Body::new(BodyShape::Ball(10.0), BodyKind::Dynamic, false, 1.5, 1.0),
         ));
         let _ = ctxt.world.spawn((
             Position(400, 290),
@@ -56,7 +56,13 @@ impl Game for MyGame {
                 },
                 Color::RED,
             ),
-            Body::new(BodyShape::Cuboid(100.0, 20.0), false, false, 1.5, 1.0),
+            Body::new(
+                BodyShape::Cuboid(100.0, 20.0),
+                BodyKind::Dynamic,
+                false,
+                1.5,
+                1.0,
+            ),
         ));
         let _ = ctxt.world.spawn((
             Position(400, 90),
@@ -68,7 +74,13 @@ impl Game for MyGame {
                 },
                 Color::RED,
             ),
-            Body::new(BodyShape::Cuboid(100.0, 20.0), false, false, 1.5, 1.0),
+            Body::new(
+                BodyShape::Cuboid(100.0, 20.0),
+                BodyKind::Dynamic,
+                false,
+                1.5,
+                1.0,
+            ),
         ));
         let _ = ctxt.world.spawn((
             Position(360, 400),
@@ -80,7 +92,13 @@ impl Game for MyGame {
                 },
                 Color::RED,
             ),
-            Body::new(BodyShape::Cuboid(300.0, 50.0), true, false, 0.0, 1.0),
+            Body::new(
+                BodyShape::Cuboid(300.0, 50.0),
+                BodyKind::Fixed,
+                false,
+                0.0,
+                1.0,
+            ),
         ));
     }
 
@@ -92,7 +110,7 @@ impl Game for MyGame {
                     Position(pos.0 + i * 10, pos.1),
                     Rotation(0.0),
                     Shape(ShapeKind::Circle(10.0), Color::GREEN),
-                    Body::new(BodyShape::Ball(10.0), false, false, 1.5, 1.0),
+                    Body::new(BodyShape::Ball(10.0), BodyKind::Dynamic, false, 1.5, 1.0),
                 ));
             }
         }

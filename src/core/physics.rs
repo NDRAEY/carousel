@@ -3,7 +3,7 @@ use crate::{
     ecs::{World, entity::EntityId},
     stage::{
         basic::{Position, Rotation},
-        physics::BodyShape,
+        physics::{BodyKind, BodyShape},
     },
 };
 use rapier2d::{
@@ -38,7 +38,7 @@ pub enum PhysicsCommand {
     /// Registers a body
     Body {
         id: EntityId,
-        is_fixed: bool,
+        kind: BodyKind,
         is_sensor: bool,
         shape: BodyShape,
         restitution: f32,
@@ -92,6 +92,85 @@ impl PhysicsCtxt {
             );
         }
     }
+
+    /// Applies force to a body
+    pub fn apply_force(&mut self, id: EntityId, force: (i32, i32)) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.add_force(Vec2::new(force.0 as f32, force.1 as f32), true);
+    }
+
+    /// Applies impulse to a body
+    pub fn apply_impulse(&mut self, id: EntityId, impulse: (i32, i32)) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.apply_impulse(Vec2::new(impulse.0 as f32, impulse.1 as f32), true);
+    }
+
+    /// Sets velocity of a body
+    pub fn set_velocity(&mut self, id: EntityId, vel: (f32, f32)) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.set_linvel(Vec2::new(vel.0, vel.1), true);
+    }
+
+    /// Sets angular velocity of a body
+    pub fn set_angular_velocity(&mut self, id: EntityId, vel: f32) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.set_angvel(vel, true);
+    }
+
+    /// Returns velocity of a body
+    pub fn get_velocity(&mut self, id: EntityId) -> (f32, f32) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        let vel = rb.linvel();
+        (vel.x, vel.y)
+    }
+
+    /// Returns angular velocity of a body
+    pub fn get_angular_velocity(&mut self, id: EntityId) -> f32 {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.angvel()
+    }
+
+    /// Returns whether there is a collision between physical bodies
+    pub fn collides(&mut self, a: EntityId, b: EntityId) -> bool {
+        let a = self
+            .handles
+            .get(&a)
+            .expect(&format!("entity with id `{}` is not a physics body", a.0));
+        let b = self
+            .handles
+            .get(&b)
+            .expect(&format!("entity with id `{}` is not a physics body", b.0));
+
+        if let Some(contact) = self.world.narrow_phase.contact_pair(a.col, b.col) {
+            contact.has_any_active_contact()
+        } else {
+            false
+        }
+    }
 }
 
 /// Defines a single physics step context
@@ -137,6 +216,7 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
         match shape {
             BodyShape::Ball(r) => ColliderBuilder::ball(r),
             BodyShape::Cuboid(w, h) => ColliderBuilder::cuboid(w / 2.0, h / 2.0),
+            BodyShape::Capsule(h, r) => ColliderBuilder::capsule_y(h / 2.0, r),
         }
     }
 
@@ -144,7 +224,7 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
     fn register_body(
         &mut self,
         id: EntityId,
-        is_fixed: bool,
+        kind: BodyKind,
         is_sensor: bool,
         shape: BodyShape,
         restitution: f32,
@@ -167,10 +247,10 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
         self.ctxt.insert(
             id,
             (
-                if is_fixed {
-                    RigidBodyBuilder::fixed()
-                } else {
-                    RigidBodyBuilder::dynamic()
+                match kind {
+                    BodyKind::Dynamic => RigidBodyBuilder::dynamic(),
+                    BodyKind::Fixed => RigidBodyBuilder::fixed(),
+                    BodyKind::Kinematic => RigidBodyBuilder::kinematic_position_based(),
                 }
                 .pose(pose)
                 .build(),
@@ -295,12 +375,12 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
         match command {
             PhysicsCommand::Body {
                 id,
-                is_fixed,
+                kind,
                 is_sensor,
                 shape,
                 restitution,
                 density,
-            } => self.register_body(id, is_fixed, is_sensor, shape, restitution, density),
+            } => self.register_body(id, kind, is_sensor, shape, restitution, density),
             PhysicsCommand::Step => self.step(),
         }
     }
