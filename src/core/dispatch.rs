@@ -259,7 +259,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
 
     /// Collects an entity physics commands
     fn collect_entity_physics_commands(&mut self, id: EntityId) {
-        if let Some(rb) = self.ctxt.world.get::<Body>(id).copied() {
+        if let Some(rb) = self.ctxt.world.get::<Body>(id).cloned() {
             self.enqueue_physics_body_register_command(id, rb);
         }
     }

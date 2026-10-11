@@ -1,9 +1,15 @@
+use rapier2d::math::Vec2;
+
 /// Defines a body shape
-#[derive(Debug, PartialEq, Clone, Copy)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum BodyShape {
     Ball(f32),
     Cuboid(f32, f32),
     Capsule(f32, f32),
+    Poly {
+        vertices: Vec<Vec2>,
+        indices: Option<Vec<[u32; 2]>>,
+    },
 }
 
 /// Defines a body type
@@ -15,7 +21,7 @@ pub enum BodyKind {
 }
 
 /// Defines a collider component
-#[derive(Debug, PartialEq, Clone, Copy)]
+#[derive(Debug, PartialEq, Clone)]
 pub struct Body {
     pub shape: BodyShape,
     pub kind: BodyKind,

@@ -607,6 +607,7 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
             BodyShape::Ball(r) => ColliderBuilder::ball(r),
             BodyShape::Cuboid(w, h) => ColliderBuilder::cuboid(w / 2.0, h / 2.0),
             BodyShape::Capsule(h, r) => ColliderBuilder::capsule_y(h / 2.0, r),
+            BodyShape::Poly { vertices, indices } => ColliderBuilder::polyline(vertices, indices),
         }
     }
 
