@@ -51,7 +51,7 @@ impl AudioCtxt {
 
     /// Cleans all finished players
     fn clean(&mut self) {
-        // self.players.retain(|p| !p.empty());
+        self.players.retain(|p| !p.empty());
     }
 
     /// Performs a single command

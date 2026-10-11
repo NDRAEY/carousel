@@ -19,6 +19,9 @@ struct LeftWall;
 /// Right wall marker
 struct RightWall;
 
+/// Reset marker
+struct Reset;
+
 /// Ball market
 struct Ball;
 
@@ -122,10 +125,11 @@ impl Game for PingPong {
             Body::new(
                 BodyShape::Cuboid(20.0, 1000.0),
                 BodyKind::Fixed,
-                false,
+                true,
                 1.0,
                 0.0,
             ),
+            Reset,
         ));
         let _ = ctxt.world.spawn((
             Position(720, 240),
@@ -140,13 +144,14 @@ impl Game for PingPong {
             Body::new(
                 BodyShape::Cuboid(20.0, 1000.0),
                 BodyKind::Fixed,
-                false,
+                true,
                 1.0,
                 0.0,
             ),
+            Reset,
         ));
         let _ = ctxt.world.spawn((
-            Position(200, 100),
+            Position(360, 240),
             Rotation(0.0),
             Shape(ShapeKind::Circle(10.0), Color::GREEN),
             Body::new(BodyShape::Ball(10.0), BodyKind::Dynamic, false, 1.0, 1.0),
@@ -156,8 +161,13 @@ impl Game for PingPong {
 
     fn late_start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
         let ball = ctxt.world.query_one::<Ball>().first().cloned().unwrap();
-        ctxt.physics
-            .set_velocity(ball, (self.ball_speed, self.ball_speed / 2.0));
+        ctxt.physics.set_velocity(
+            ball,
+            (
+                self.ball_speed * rand::random_range(-1.0..1.0),
+                self.ball_speed / 2.0 * rand::random_range(-1.0..1.0),
+            ),
+        );
     }
 
     fn update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
@@ -212,6 +222,24 @@ impl Game for PingPong {
     fn late_update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
         // Getting a ball
         let ball = ctxt.world.query_one::<Ball>().first().cloned().unwrap();
+
+        // Checking intersections with ball and resets
+        let resets = ctxt.world.query_one::<Reset>();
+        for reset in resets {
+            // If found => resetting
+            if ctxt.physics.intersects(ball, reset) {
+                ctxt.physics.set_position(ball, (360.0, 240.0), 0.0);
+                ctxt.physics.set_velocity(
+                    ball,
+                    (
+                        self.ball_speed * rand::random_range(-1.0..1.0),
+                        self.ball_speed / 2.0 * rand::random_range(-1.0..1.0),
+                    ),
+                );
+                ctxt.physics.wake_up(ball, true);
+                return;
+            }
+        }
 
         // Calculating velocity length
         let (vx, vy) = ctxt.physics.get_velocity(ball);
