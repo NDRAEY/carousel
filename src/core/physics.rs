@@ -113,23 +113,57 @@ impl PhysicsCtxt {
     }
 
     /// Applies force to a body
-    pub fn apply_force(&mut self, id: EntityId, force: (i32, i32)) {
+    pub fn apply_force(&mut self, id: EntityId, force: (f32, f32)) {
         let handles = self
             .handles
             .get(&id)
             .expect(&format!("entity `{}` is not a physics body", id.0));
         let rb = &mut self.world.bodies[handles.rb];
-        rb.add_force(Vec2::new(force.0 as f32, force.1 as f32), true);
+        rb.add_force(Vec2::new(force.0, force.1), true);
+    }
+
+    /// Applies force to a body at a point
+    pub fn apply_force_at(&mut self, id: EntityId, point: (f32, f32), force: (f32, f32)) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.add_force_at_point(
+            Vec2::new(force.0, force.1),
+            Vec2::new(point.0, point.1),
+            true,
+        );
     }
 
     /// Applies impulse to a body
-    pub fn apply_impulse(&mut self, id: EntityId, impulse: (i32, i32)) {
+    pub fn apply_impulse(&mut self, id: EntityId, impulse: (f32, f32)) {
         let handles = self
             .handles
             .get(&id)
             .expect(&format!("entity `{}` is not a physics body", id.0));
         let rb = &mut self.world.bodies[handles.rb];
-        rb.apply_impulse(Vec2::new(impulse.0 as f32, impulse.1 as f32), true);
+        rb.apply_impulse(Vec2::new(impulse.0, impulse.1), true);
+    }
+
+    /// Applies torque to a body
+    pub fn apply_torque(&mut self, id: EntityId, torque: f32) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.add_torque(torque, true);
+    }
+
+    /// Applies torque impulse to a body
+    pub fn apply_torque_impulse(&mut self, id: EntityId, torque: f32) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.apply_torque_impulse(torque, true);
     }
 
     /// Sets velocity of a body
