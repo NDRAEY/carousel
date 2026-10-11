@@ -146,6 +146,20 @@ impl PhysicsCtxt {
         rb.apply_impulse(Vec2::new(impulse.0, impulse.1), true);
     }
 
+    /// Applies impulse to a body at a point
+    pub fn apply_impulse_at(&mut self, id: EntityId, point: (f32, f32), impulse: (f32, f32)) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.apply_impulse_at_point(
+            Vec2::new(impulse.0, impulse.1),
+            Vec2::new(point.0, point.1),
+            true,
+        );
+    }
+
     /// Applies torque to a body
     pub fn apply_torque(&mut self, id: EntityId, torque: f32) {
         let handles = self
@@ -223,6 +237,46 @@ impl PhysicsCtxt {
         } else {
             false
         }
+    }
+
+    /// Locks entity rotations
+    pub fn lock_rotations(&mut self, id: EntityId) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.lock_rotations(true, true);
+    }
+
+    /// Unlocks entity rotations
+    pub fn unlock_rotations(&mut self, id: EntityId) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.lock_rotations(false, true);
+    }
+
+    /// Toggles entity rotations
+    pub fn toggle_rotations(&mut self, id: EntityId) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.lock_rotations(!rb.is_rotation_locked(), true);
+    }
+
+    /// Returns whether entity rotations are locked
+    pub fn is_rotations_locked(&mut self, id: EntityId) -> bool {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.is_rotation_locked()
     }
 }
 
