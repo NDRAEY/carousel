@@ -41,6 +41,7 @@ pub enum PhysicsCommand {
         is_fixed: bool,
         shape: BodyShape,
         restitution: f32,
+        density: f32,
     },
 
     /// Performs a physics step
@@ -139,7 +140,14 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
     }
 
     /// Registers an entity body
-    fn register_body(&mut self, id: EntityId, is_fixed: bool, shape: BodyShape, restitution: f32) {
+    fn register_body(
+        &mut self,
+        id: EntityId,
+        is_fixed: bool,
+        shape: BodyShape,
+        restitution: f32,
+        density: f32,
+    ) {
         // Getting position and rotation components
         let position = self.position_of(id).clone();
         let rotation = self.rotation_of(id).clone();
@@ -164,7 +172,10 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
                 }
                 .pose(pose)
                 .build(),
-                collider_builder.restitution(restitution).build(),
+                collider_builder
+                    .restitution(restitution)
+                    .density(density)
+                    .build(),
             ),
             Synced {
                 x: position.0,
@@ -284,7 +295,8 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
                 is_fixed,
                 shape,
                 restitution,
-            } => self.register_body(id, is_fixed, shape, restitution),
+                density,
+            } => self.register_body(id, is_fixed, shape, restitution, density),
             PhysicsCommand::Step => self.step(),
         }
     }

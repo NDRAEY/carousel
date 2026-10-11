@@ -11,16 +11,18 @@ pub struct Body {
     pub(crate) shape: BodyShape,
     pub(crate) is_fixed: bool,
     pub(crate) restitution: f32,
+    pub(crate) density: f32,
 }
 
 /// Body implementation
 impl Body {
     /// Creates a new body
-    pub fn new(shape: BodyShape, is_fixed: bool, restitution: f32) -> Self {
+    pub fn new(shape: BodyShape, is_fixed: bool, restitution: f32, density: f32) -> Self {
         Self {
             shape,
             is_fixed,
             restitution,
+            density,
         }
     }
 }

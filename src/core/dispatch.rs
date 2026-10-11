@@ -203,12 +203,13 @@ impl<'ctxt> Dispatcher<'ctxt> {
     }
 
     /// Enqueues physics rigid body register command
-    fn enqueue_physics_body_register_command(&mut self, id: EntityId, rb: Body) {
+    fn enqueue_physics_body_register_command(&mut self, id: EntityId, body: Body) {
         self.physics_commands.push(PhysicsCommand::Body {
             id,
-            is_fixed: rb.is_fixed,
-            shape: rb.shape,
-            restitution: rb.restitution,
+            is_fixed: body.is_fixed,
+            shape: body.shape,
+            restitution: body.restitution,
+            density: body.density,
         })
     }
 
