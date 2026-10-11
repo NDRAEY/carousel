@@ -745,10 +745,10 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
 
         // Removing entities marked for removal
         for entity in for_removal {
-            let handles = self.ctxt.handles.get(&entity).unwrap();
-            self.ctxt.world.remove_body(handles.rb);
-            self.ctxt.world.remove_collider(handles.col);
-            self.ctxt.handles.remove(&entity);
+            if let Some(h) = self.ctxt.handles.remove(&entity) {
+                self.ctxt.collider_to_entity.remove(&h.col);
+                self.ctxt.world.remove_body(h.rb);
+            }
         }
     }
 
