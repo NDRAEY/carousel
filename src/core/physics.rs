@@ -8,7 +8,7 @@ use crate::{
 };
 use rapier2d::{
     dynamics::{RigidBody, RigidBodyBuilder, RigidBodyHandle, RigidBodyType},
-    geometry::{Collider, ColliderBuilder, ColliderHandle},
+    geometry::{Collider, ColliderBuilder, ColliderHandle, ContactPair},
     math::{Pose2, Vec2},
     pipeline::PhysicsWorld,
 };
@@ -68,6 +68,9 @@ pub struct PhysicsCtxt {
 
     /// Physics body handles map
     handles: HashMap<EntityId, BodyHandles>,
+
+    /// Collider handle to entity map
+    collider_to_entity: HashMap<ColliderHandle, EntityId>,
 }
 
 /// Physics context implementation
@@ -81,15 +84,20 @@ impl PhysicsCtxt {
         Self {
             world,
             handles: HashMap::new(),
+            collider_to_entity: HashMap::new(),
         }
     }
 
-    /// Performs physics step
+    /// Performs a `rapier2d` physics step
     fn step(&mut self) {
         self.world.step();
     }
 
-    /// Inserts a body
+    /// Inserts a body to a world and handles maps if not already exists
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     fn insert(
         &mut self,
         id: EntityId,
@@ -109,11 +117,24 @@ impl PhysicsCtxt {
                     synced_body,
                 },
             );
+            self.collider_to_entity.insert(handles.1, id);
         }
     }
 
-    /// Applies force to a body
-    pub fn apply_force(&mut self, id: EntityId, force: (f32, f32)) {
+    /// Applies a continuous force to this body (like thrust, wind, or magnets).
+    /// Unlike apply_impulse() which is instant, a force is applied continuously over time.
+    /// Successive calls to add_force() accumulate.
+    ///
+    /// # Use for:
+    /// - Rocket/jet thrust
+    /// - Wind or water currents
+    /// - Magnetic/gravity fields
+    /// - Continuous pushing/pulling
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
+    pub fn add_force(&mut self, id: EntityId, force: (f32, f32)) {
         let handles = self
             .handles
             .get(&id)
@@ -122,8 +143,20 @@ impl PhysicsCtxt {
         rb.add_force(Vec2::new(force.0, force.1), true);
     }
 
-    /// Applies force to a body at a point
-    pub fn apply_force_at(&mut self, id: EntityId, point: (f32, f32), force: (f32, f32)) {
+    /// Applies force at a specific point on the body (creates both force and torque).
+    ///
+    /// When you push an object off-center, it both moves AND spins. This method handles both effects.
+    /// The force creates linear acceleration, and the offset from center-of-mass creates torque.
+    ///
+    /// # Use for:
+    /// - Forces applied at contact points
+    /// - Explosions at specific locations
+    /// - Pushing objects.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
+    pub fn add_force_at(&mut self, id: EntityId, point: (f32, f32), force: (f32, f32)) {
         let handles = self
             .handles
             .get(&id)
@@ -136,7 +169,22 @@ impl PhysicsCtxt {
         );
     }
 
-    /// Applies impulse to a body
+    /// Instantly changes the velocity by applying an impulse (like a kick or explosion).
+    /// An impulse is an instant change in momentum.
+    /// Think of it as a “one-time push” that immediately affects velocity.
+    ///
+    /// # Use for:
+    /// - Jumping (apply upward impulse)
+    /// - Explosions pushing objects away
+    /// - Getting hit by something
+    /// - Launching projectiles
+    ///
+    /// The effect depends on the body’s mass - heavier objects will be affected less by the same impulse.
+    /// For continuous forces (like rocket thrust or wind), use `add_force()` instead.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn apply_impulse(&mut self, id: EntityId, impulse: (f32, f32)) {
         let handles = self
             .handles
@@ -146,7 +194,16 @@ impl PhysicsCtxt {
         rb.apply_impulse(Vec2::new(impulse.0, impulse.1), true);
     }
 
-    /// Applies impulse to a body at a point
+    /// Applies impulse at a specific point on the body
+    /// (creates both linear and angular effects).
+    /// Like add_force_at_point() but instant instead of continuous.
+    ///
+    /// When you hit an object off-center,
+    /// it both flies away AND spins - this method handles both.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn apply_impulse_at(&mut self, id: EntityId, point: (f32, f32), impulse: (f32, f32)) {
         let handles = self
             .handles
@@ -160,8 +217,17 @@ impl PhysicsCtxt {
         );
     }
 
-    /// Applies torque to a body
-    pub fn apply_torque(&mut self, id: EntityId, torque: f32) {
+    /// Applies a continuous rotational force (torque) to spin this body.
+    /// Like `add_force()` but for rotation. Successive calls accumulate, and the torque
+    /// is not cleared automatically (see reset_torques()).
+    ///
+    /// positive = counter-clockwise, negative = clockwise.
+    /// Only affects dynamic bodies.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
+    pub fn add_torque(&mut self, id: EntityId, torque: f32) {
         let handles = self
             .handles
             .get(&id)
@@ -170,7 +236,13 @@ impl PhysicsCtxt {
         rb.add_torque(torque, true);
     }
 
-    /// Applies torque impulse to a body
+    /// Applies an angular impulse at the center-of-mass of this rigid-body.
+    /// The impulse is applied right away, changing the angular velocity.
+    /// This does nothing on non-dynamic bodies.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn apply_torque_impulse(&mut self, id: EntityId, torque: f32) {
         let handles = self
             .handles
@@ -180,7 +252,21 @@ impl PhysicsCtxt {
         rb.apply_torque_impulse(torque, true);
     }
 
-    /// Sets velocity of a body
+    /// Sets how fast this body is moving (linear velocity).
+    /// This directly sets the body’s velocity without applying forces.
+    ///
+    /// # Use for:
+    /// - Player character movement
+    /// - Kinematic object control
+    /// - Ping pong ball
+    /// - Instantly changing an object’s speed
+    ///
+    /// For physics-based movement, consider using `apply_impulse()` or `add_force()`
+    /// instead for more realistic behavior.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn set_velocity(&mut self, id: EntityId, vel: (f32, f32)) {
         let handles = self
             .handles
@@ -190,7 +276,12 @@ impl PhysicsCtxt {
         rb.set_linvel(Vec2::new(vel.0, vel.1), true);
     }
 
-    /// Sets angular velocity of a body
+    /// Sets angular velocity of a body in radians.
+    /// Physics body will be woken up if it was put to sleep because it did not move for a while.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn set_angular_velocity(&mut self, id: EntityId, vel: f32) {
         let handles = self
             .handles
@@ -200,7 +291,12 @@ impl PhysicsCtxt {
         rb.set_angvel(vel, true);
     }
 
-    /// Returns velocity of a body
+    /// Returns current linear velocity (speed and direction of movement).
+    /// This is how fast the body is moving in units per second.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn get_velocity(&mut self, id: EntityId) -> (f32, f32) {
         let handles = self
             .handles
@@ -211,7 +307,11 @@ impl PhysicsCtxt {
         (vel.x, vel.y)
     }
 
-    /// Returns angular velocity of a body
+    /// Returns angular velocity of a body in radians
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn get_angular_velocity(&mut self, id: EntityId) -> f32 {
         let handles = self
             .handles
@@ -221,7 +321,15 @@ impl PhysicsCtxt {
         rb.angvel()
     }
 
-    /// Sets position of a body from a position and a rotation in radians
+    /// Teleports this body to a new position and rotation (in radians) (ignoring physics).
+    ///
+    /// ⚠️ Warning: Instantly moves the body without checking for collisions!
+    /// For position-based kinematic bodies, this also resets their interpolated velocity to zero.
+    /// Use for respawning, level transitions, or resetting positions.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn set_position(&mut self, id: EntityId, pos: (f32, f32), rot: f32) {
         let handles = self
             .handles
@@ -231,7 +339,15 @@ impl PhysicsCtxt {
         rb.set_position(Pose2::new(Vec2::new(pos.0, pos.1), rot), true);
     }
 
-    /// Sets pose for a body
+    /// Teleports this body to a new position and rotation (ignoring physics).
+    ///
+    /// ⚠️ Warning: Instantly moves the body without checking for collisions!
+    /// For position-based kinematic bodies, this also resets their interpolated velocity to zero.
+    /// Use for respawning, level transitions, or resetting positions.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn set_pose(&mut self, id: EntityId, pose: Pose2) {
         let handles = self
             .handles
@@ -241,7 +357,11 @@ impl PhysicsCtxt {
         rb.set_position(pose, true);
     }
 
-    /// Returns absolute position of a body
+    /// The current position (translation + rotation) of this physics body in world space.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn get_position(&mut self, id: EntityId) -> Pose2 {
         let handles = self
             .handles
@@ -252,6 +372,10 @@ impl PhysicsCtxt {
     }
 
     /// Returns whether there is a collision between physical bodies
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn collides(&mut self, a: EntityId, b: EntityId) -> bool {
         let a = self
             .handles
@@ -269,7 +393,63 @@ impl PhysicsCtxt {
         }
     }
 
+    /// Returns a contact pair between physical bodies
+    ///
+    /// If this returns None, there is no contact between the two colliders.
+    /// If this returns Some, then there may be a contact between the two colliders.
+    /// Check the result `ContactPair::has_any_active_contact`
+    /// method to see if there is an actual contact.
+    ///
+    /// # Panics
+    /// Panics if one or more entities are not a physics bodies
+    ///
+    pub fn contact_pair(&mut self, a: EntityId, b: EntityId) -> Option<ContactPair> {
+        let a = self
+            .handles
+            .get(&a)
+            .expect(&format!("entity with id `{}` is not a physics body", a.0));
+        let b = self
+            .handles
+            .get(&b)
+            .expect(&format!("entity with id `{}` is not a physics body", b.0));
+
+        self.world.narrow_phase.contact_pair(a.col, b.col).cloned()
+    }
+
+    /// Returns all of the entities specified one contacts with
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
+    pub fn collisions(&mut self, id: EntityId) -> Vec<EntityId> {
+        let handle = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity with id `{}` is not a physics body", id.0));
+
+        let mut result = Vec::new();
+        for pair in self.world.narrow_phase.contact_pairs_with(handle.col) {
+            let handle = if pair.collider1 == handle.col {
+                pair.collider2
+            } else {
+                pair.collider1
+            };
+            if let Some(entity) = self.collider_to_entity.get(&handle) {
+                result.push(*entity)
+            }
+        }
+
+        result
+    }
+
     /// Locks entity rotations
+    ///
+    /// When locked, the body cannot rotate at all (useful for keeping objects upright).
+    /// Use for characters that shouldn’t tip over, or objects that should only slide.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn lock_rotations(&mut self, id: EntityId) {
         let handles = self
             .handles
@@ -280,6 +460,13 @@ impl PhysicsCtxt {
     }
 
     /// Unlocks entity rotations
+    ///
+    /// When locked, the body cannot rotate at all (useful for keeping objects upright).
+    /// Use for characters that shouldn’t tip over, or objects that should only slide.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn unlock_rotations(&mut self, id: EntityId) {
         let handles = self
             .handles
@@ -289,7 +476,14 @@ impl PhysicsCtxt {
         rb.lock_rotations(false, true);
     }
 
-    /// Toggles entity rotations
+    /// Toggles entity rotations lock
+    ///
+    /// When locked, the body cannot rotate at all (useful for keeping objects upright).
+    /// Use for characters that shouldn’t tip over, or objects that should only slide.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn toggle_rotations(&mut self, id: EntityId) {
         let handles = self
             .handles
@@ -300,6 +494,10 @@ impl PhysicsCtxt {
     }
 
     /// Returns whether entity rotations are locked
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
     pub fn is_rotations_locked(&mut self, id: EntityId) -> bool {
         let handles = self
             .handles
@@ -307,6 +505,61 @@ impl PhysicsCtxt {
             .expect(&format!("entity `{}` is not a physics body", id.0));
         let rb = &mut self.world.bodies[handles.rb];
         rb.is_rotation_locked()
+    }
+
+    /// Forces a physics body to sleep immediately (stop simulating it).
+    ///
+    /// Sleeping bodies are excluded from physics simulation until disturbed.
+    /// Use to manually deactivate bodies you know won’t move for a while.
+    ///
+    /// The body will auto-wake if:
+    /// = Hit by a moving object
+    /// - Connected via joint to a moving body
+    /// - Manually woken with `wake_up()`
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
+    pub fn sleep(&mut self, id: EntityId) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.sleep();
+    }
+
+    /// Wakes up a physics body body if it’s sleeping,
+    /// making it active in the simulation.
+    ///
+    /// # Parameters
+    /// `strong` - If true, guarantees the body stays awake for multiple frames.
+    /// If false, it might sleep again immediately if conditions are met.
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
+    pub fn wake_up(&mut self, id: EntityId, strong: bool) {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.wake_up(strong);
+    }
+
+    /// Returns whether physics body is sleeping
+    ///
+    /// # Panics
+    /// Panics if entity is not a physics body
+    ///
+    pub fn is_sleeping(&mut self, id: EntityId) -> bool {
+        let handles = self
+            .handles
+            .get(&id)
+            .expect(&format!("entity `{}` is not a physics body", id.0));
+        let rb = &mut self.world.bodies[handles.rb];
+        rb.is_sleeping()
     }
 }
 
