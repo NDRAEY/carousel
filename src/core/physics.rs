@@ -39,6 +39,7 @@ pub enum PhysicsCommand {
     Body {
         id: EntityId,
         is_fixed: bool,
+        is_sensor: bool,
         shape: BodyShape,
         restitution: f32,
         density: f32,
@@ -144,6 +145,7 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
         &mut self,
         id: EntityId,
         is_fixed: bool,
+        is_sensor: bool,
         shape: BodyShape,
         restitution: f32,
         density: f32,
@@ -175,6 +177,7 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
                 collider_builder
                     .restitution(restitution)
                     .density(density)
+                    .sensor(is_sensor)
                     .build(),
             ),
             Synced {
@@ -293,10 +296,11 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
             PhysicsCommand::Body {
                 id,
                 is_fixed,
+                is_sensor,
                 shape,
                 restitution,
                 density,
-            } => self.register_body(id, is_fixed, shape, restitution, density),
+            } => self.register_body(id, is_fixed, is_sensor, shape, restitution, density),
             PhysicsCommand::Step => self.step(),
         }
     }

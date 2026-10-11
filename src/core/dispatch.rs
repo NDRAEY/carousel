@@ -207,6 +207,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
         self.physics_commands.push(PhysicsCommand::Body {
             id,
             is_fixed: body.is_fixed,
+            is_sensor: body.is_sensor,
             shape: body.shape,
             restitution: body.restitution,
             density: body.density,

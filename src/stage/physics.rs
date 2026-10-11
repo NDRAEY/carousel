@@ -10,6 +10,7 @@ pub enum BodyShape {
 pub struct Body {
     pub(crate) shape: BodyShape,
     pub(crate) is_fixed: bool,
+    pub(crate) is_sensor: bool,
     pub(crate) restitution: f32,
     pub(crate) density: f32,
 }
@@ -17,10 +18,17 @@ pub struct Body {
 /// Body implementation
 impl Body {
     /// Creates a new body
-    pub fn new(shape: BodyShape, is_fixed: bool, restitution: f32, density: f32) -> Self {
+    pub fn new(
+        shape: BodyShape,
+        is_fixed: bool,
+        is_sensor: bool,
+        restitution: f32,
+        density: f32,
+    ) -> Self {
         Self {
             shape,
             is_fixed,
+            is_sensor,
             restitution,
             density,
         }
