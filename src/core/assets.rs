@@ -4,7 +4,7 @@ use raylib::{
 };
 use std::io;
 
-use crate::core::audio::Audio;
+use crate::core::{animation::Animation, audio::Audio};
 
 /// Defines a texture asset identifier
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -13,6 +13,10 @@ pub struct TextureId(pub usize);
 /// Defines an audio asset identifier
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct AudioId(pub usize);
+
+/// Defines an animation asset identifier
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct AnimationId(pub usize);
 
 /// Defines a texture error
 #[derive(Debug)]
@@ -45,6 +49,9 @@ pub struct AssetsCtxt {
 
     /// Audios cache
     audios: Vec<Audio>,
+
+    /// Animations cache
+    animations: Vec<Animation>,
 }
 
 /// Assets context implementation
@@ -54,6 +61,7 @@ impl AssetsCtxt {
         Self {
             textures: Vec::new(),
             audios: Vec::new(),
+            animations: Vec::new(),
         }
     }
 
@@ -83,6 +91,21 @@ impl AssetsCtxt {
     pub(crate) fn get_audio(&self, id: AudioId) -> Result<&Audio, AssetError> {
         match self.audios.get(id.0) {
             Some(audio) => Ok(audio),
+            None => Err(AssetError::NoAssetFound(id.0)),
+        }
+    }
+
+    /// Inserts a new animation and returns animation id
+    pub(crate) fn insert_animation(&mut self, animation: Animation) -> AnimationId {
+        let id = self.animations.len();
+        self.animations.insert(id, animation);
+        AnimationId(id)
+    }
+
+    /// Returns an animation by identifier
+    pub(crate) fn get_animation(&self, id: AnimationId) -> Result<&Animation, AssetError> {
+        match self.animations.get(id.0) {
+            Some(animation) => Ok(animation),
             None => Err(AssetError::NoAssetFound(id.0)),
         }
     }

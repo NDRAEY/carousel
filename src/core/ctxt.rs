@@ -1,6 +1,7 @@
 use crate::{
     core::{
-        assets::{AssetsCtxt, AudioError, AudioId, TextureError, TextureId},
+        animation::Animation,
+        assets::{AnimationId, AssetsCtxt, AudioError, AudioId, TextureError, TextureId},
         audio::{Audio, AudioCtxt},
         clock::Clock,
         physics::PhysicsCtxt,
@@ -133,6 +134,11 @@ impl Ctxt {
             }
             Err(e) => Err(AudioError::IO(e)),
         }
+    }
+
+    /// Creates an animation and returns its id
+    pub fn animation(&mut self, frames: Vec<TextureId>) -> AnimationId {
+        self.assets.insert_animation(Animation(frames))
     }
 
     /// Returns true if key is down

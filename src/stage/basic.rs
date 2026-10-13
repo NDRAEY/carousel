@@ -1,6 +1,6 @@
 use raylib::ffi::Color;
 
-use crate::core::assets::{AudioId, TextureId};
+use crate::core::assets::{AnimationId, AudioId, TextureId};
 
 /// Defines a position component
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -44,6 +44,13 @@ pub struct Shape(pub ShapeKind, pub Color);
 /// Defines a sprite component
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub struct Sprite(pub TextureId);
+
+/// Defines an animation puppet component
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub struct Puppet {
+    pub animation: AnimationId,
+    pub frame: usize,
+}
 
 /// Defines a line component
 #[derive(Debug, PartialEq, Clone, Copy)]

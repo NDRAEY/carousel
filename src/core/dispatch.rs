@@ -1,5 +1,6 @@
 use crate::{
     core::{
+        animation::{AnimationCommand, AnimationCtxt},
         assets::AudioId,
         audio::AudioCommand,
         ctxt::Ctxt,
@@ -8,7 +9,7 @@ use crate::{
     },
     ecs::entity::EntityId,
     stage::{
-        basic::{Audio, Line, Order, Position, Rotation, Scale, Shape, ShapeKind, Sprite},
+        basic::{Audio, Line, Order, Position, Puppet, Rotation, Scale, Shape, ShapeKind, Sprite},
         physics::Body,
     },
 };
@@ -27,6 +28,9 @@ pub struct Dispatcher<'ctxt> {
 
     /// Physics commands queue
     physics_commands: Vec<PhysicsCommand>,
+
+    /// Animation commands queue
+    animation_commands: Vec<AnimationCommand>,
 }
 
 /// Dispatcher implementation
@@ -38,6 +42,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
             draw_commands: Vec::new(),
             audio_commands: Vec::new(),
             physics_commands: Vec::new(),
+            animation_commands: Vec::new(),
         }
     }
 
@@ -225,6 +230,24 @@ impl<'ctxt> Dispatcher<'ctxt> {
         }
     }
 
+    /// Queries all the drawable entities sorted by order component
+    fn query_draw_entities(&mut self) -> Vec<EntityId> {
+        let mut entities = self.ctxt.world.query_one::<Position>();
+        entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
+        entities
+    }
+
+    /// Collects all the draw commands
+    fn collect_draw_commands(&mut self) {
+        self.draw_commands.push(DrawCommand::ClearBackground(
+            self.ctxt.stage.settings.draw.background_color,
+        ));
+
+        for entity in self.query_draw_entities() {
+            self.collect_entity_draw_commands(entity)
+        }
+    }
+
     /// Enqueues audio play command
     fn enqueue_audio_play_command(&mut self, id: AudioId) {
         let audio = self
@@ -242,6 +265,22 @@ impl<'ctxt> Dispatcher<'ctxt> {
         if let Some(audio) = self.ctxt.world.get::<Audio>(id).copied() {
             self.enqueue_audio_play_command(audio.0);
             self.ctxt.world.despawn(id);
+        }
+    }
+
+    /// Queries all the playable entities sorted by order component
+    fn query_audio_entities(&mut self) -> Vec<EntityId> {
+        let mut entities = self.ctxt.world.query_one::<Audio>();
+        entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
+        entities
+    }
+
+    /// Collects all the audio commands
+    fn collect_audio_commands(&mut self) {
+        self.audio_commands.push(AudioCommand::Clean);
+
+        for entity in self.query_audio_entities() {
+            self.collect_entity_audio_commands(entity)
         }
     }
 
@@ -264,40 +303,6 @@ impl<'ctxt> Dispatcher<'ctxt> {
         }
     }
 
-    /// Queries all the drawable entities sorted by order component
-    fn query_draw_entities(&mut self) -> Vec<EntityId> {
-        let mut entities = self.ctxt.world.query_one::<Position>();
-        entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
-        entities
-    }
-
-    /// Collects all the draw commands
-    fn collect_draw_commands(&mut self) {
-        self.draw_commands.push(DrawCommand::ClearBackground(
-            self.ctxt.stage.settings.draw.background_color,
-        ));
-
-        for entity in self.query_draw_entities() {
-            self.collect_entity_draw_commands(entity)
-        }
-    }
-
-    /// Queries all the playable entities sorted by order component
-    fn query_audio_entities(&mut self) -> Vec<EntityId> {
-        let mut entities = self.ctxt.world.query_one::<Audio>();
-        entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
-        entities
-    }
-
-    /// Collects all the audio commands
-    fn collect_audio_commands(&mut self) {
-        self.audio_commands.push(AudioCommand::Clean);
-
-        for entity in self.query_audio_entities() {
-            self.collect_entity_audio_commands(entity)
-        }
-    }
-
     /// Queries all the physics entities sorted by order component
     fn query_physics_entities(&mut self) -> Vec<EntityId> {
         let mut entities = self.ctxt.world.query_one::<Body>();
@@ -314,11 +319,36 @@ impl<'ctxt> Dispatcher<'ctxt> {
         self.physics_commands.push(PhysicsCommand::Step);
     }
 
+    /// Enqueues animation step command
+    fn enqueue_animation_step_command(&mut self, id: EntityId) {
+        self.animation_commands.push(AnimationCommand::Step(id))
+    }
+
+    /// Collects an entity animation commands
+    fn collect_entity_animation_commands(&mut self, id: EntityId) {
+        self.enqueue_animation_step_command(id);
+    }
+
+    /// Queries all the puppet entities sorted by order component
+    fn query_puppet_entities(&mut self) -> Vec<EntityId> {
+        let mut entities = self.ctxt.world.query_one::<Puppet>();
+        entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
+        entities
+    }
+
+    /// Collects all the animation commands
+    fn collect_animation_commands(&mut self) {
+        for entity in self.query_puppet_entities() {
+            self.collect_entity_animation_commands(entity)
+        }
+    }
+
     /// Collects all the entities commands
     pub fn collect(&mut self) {
         self.collect_draw_commands();
         self.collect_audio_commands();
         self.collect_physics_commands();
+        self.collect_animation_commands();
     }
 
     /// Dispatches all the draw commands
@@ -343,10 +373,18 @@ impl<'ctxt> Dispatcher<'ctxt> {
         physics_step_ctxt.perform(physics_commands);
     }
 
+    /// Dispatches all the animation commands
+    fn dispatch_animation_commands(&mut self) {
+        let mut animation_ctxt = AnimationCtxt::new(self.ctxt);
+        let animation_commands = std::mem::take(&mut self.animation_commands);
+        animation_ctxt.perform(animation_commands);
+    }
+
     /// Dispatches all the entities updates
     pub fn dispatch(&mut self) {
         self.dispatch_draw_commands();
         self.dispatch_audio_commands();
         self.dispatch_physics_commands();
+        self.dispatch_animation_commands();
     }
 }
