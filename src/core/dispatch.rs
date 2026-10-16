@@ -232,7 +232,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
 
     /// Queries all the drawable entities sorted by order component
     fn query_draw_entities(&mut self) -> Vec<EntityId> {
-        let mut entities = self.ctxt.world.query_one::<Position>().collect::<Vec<_>>();
+        let mut entities = self.ctxt.world.query().with::<Position>().perform();
         entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
         entities
     }
@@ -270,7 +270,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
 
     /// Queries all the playable entities sorted by order component
     fn query_audio_entities(&mut self) -> Vec<EntityId> {
-        let mut entities = self.ctxt.world.query_one::<Audio>().collect::<Vec<_>>();
+        let mut entities = self.ctxt.world.query().with::<Audio>().perform();
         entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
         entities
     }
@@ -305,7 +305,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
 
     /// Queries all the physics entities sorted by order component
     fn query_physics_entities(&mut self) -> Vec<EntityId> {
-        let mut entities = self.ctxt.world.query_one::<Body>().collect::<Vec<_>>();
+        let mut entities = self.ctxt.world.query().with::<Body>().perform();
         entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
         entities
     }
@@ -331,7 +331,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
 
     /// Queries all the puppet entities sorted by order component
     fn query_puppet_entities(&mut self) -> Vec<EntityId> {
-        let mut entities = self.ctxt.world.query_one::<Puppet>().collect::<Vec<_>>();
+        let mut entities = self.ctxt.world.query().with::<Puppet>().perform();
         entities.sort_by_key(|e| self.ctxt.world.get::<Order>(*e).map(|it| it.0).unwrap_or(0));
         entities
     }

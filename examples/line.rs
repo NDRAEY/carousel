@@ -13,17 +13,19 @@ struct MyGame;
 
 impl Game for MyGame {
     fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
-        let _ = ctxt.world.spawn((
-            Position(360, 240),
-            Line {
+        let _ = ctxt
+            .world
+            .entity()
+            .with(Position(360, 240))
+            .with(Line {
                 x1: 10,
                 y1: 10,
                 x2: 200,
                 y2: 200,
                 thick: 5.0,
                 color: Color::BLUE,
-            },
-        ));
+            })
+            .spawn();
     }
 
     fn update(&mut self, _: &mut rail::core::ctxt::Ctxt) {}

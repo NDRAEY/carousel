@@ -19,7 +19,11 @@ impl Game for MyGame {
             .unwrap();
         let _ = ctxt
             .world
-            .spawn((Position(360, 240), Scale(0.05), Sprite(texture)));
+            .entity()
+            .with(Position(360, 240))
+            .with(Scale(0.05))
+            .with(Sprite(texture))
+            .spawn();
     }
 
     fn update(&mut self, _: &mut rail::core::ctxt::Ctxt) {}

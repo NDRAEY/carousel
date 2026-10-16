@@ -16,10 +16,12 @@ struct MyGame {
 
 impl Game for MyGame {
     fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
-        let _ = ctxt.world.spawn((
-            Position(360, 240),
-            Shape(ShapeKind::Circle(10.0), Color::GREEN),
-        ));
+        let _ = ctxt
+            .world
+            .entity()
+            .with(Position(360, 240))
+            .with(Shape(ShapeKind::Circle(10.0), Color::GREEN))
+            .spawn();
     }
 
     fn update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
@@ -31,8 +33,9 @@ impl Game for MyGame {
         let y = center_y + self.a.sin() * radius;
 
         ctxt.world
-            .query_one::<Position>()
-            .collect::<Vec<_>>()
+            .query()
+            .with::<Position>()
+            .perform()
             .iter()
             .for_each(|e| {
                 *ctxt.world.get_mut::<Position>(*e).unwrap() =

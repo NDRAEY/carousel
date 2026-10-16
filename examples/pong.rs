@@ -38,129 +38,156 @@ struct PingPong {
 /// Ping pong implementation
 impl Game for PingPong {
     fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
-        let _ = ctxt.world.spawn((
-            Position(10, 240),
-            Rotation(0.0),
-            Shape(
+        let _ = ctxt
+            .world
+            .entity()
+            .with(Position(10, 240))
+            .with(Rotation(0.0))
+            .with(Shape(
                 ShapeKind::Rect {
                     width: 20,
                     height: 120,
                 },
                 Color::RED,
-            ),
-            Body::new(
+            ))
+            .with(Body::new(
                 BodyShape::Capsule(120.0, 10.0),
                 BodyKind::Fixed,
                 false,
                 1.0,
                 0.0,
-            ),
-            LeftWall,
-        ));
-        let _ = ctxt.world.spawn((
-            Position(710, 240),
-            Rotation(0.0),
-            Shape(
+            ))
+            .with(LeftWall)
+            .spawn();
+        let _ = ctxt
+            .world
+            .entity()
+            .with(Position(710, 240))
+            .with(Rotation(0.0))
+            .with(Shape(
                 ShapeKind::Rect {
                     width: 20,
                     height: 120,
                 },
                 Color::RED,
-            ),
-            Body::new(
+            ))
+            .with(Body::new(
                 BodyShape::Capsule(120.0, 10.0),
                 BodyKind::Fixed,
                 false,
                 1.0,
                 0.0,
-            ),
-            RightWall,
-        ));
-        let _ = ctxt.world.spawn((
-            Position(360, 0),
-            Rotation(0.0),
-            Shape(
+            ))
+            .with(RightWall)
+            .spawn();
+        let _ = ctxt
+            .world
+            .entity()
+            .with(Position(360, 0))
+            .with(Rotation(0.0))
+            .with(Shape(
                 ShapeKind::Rect {
                     width: 1000,
                     height: 20,
                 },
                 Color::RED,
-            ),
-            Body::new(
+            ))
+            .with(Body::new(
                 BodyShape::Cuboid(1000.0, 20.0),
                 BodyKind::Fixed,
                 false,
                 1.0,
                 0.0,
-            ),
-        ));
-        let _ = ctxt.world.spawn((
-            Position(360, 480),
-            Rotation(0.0),
-            Shape(
+            ))
+            .spawn();
+        let _ = ctxt
+            .world
+            .entity()
+            .with(Position(360, 480))
+            .with(Rotation(0.0))
+            .with(Shape(
                 ShapeKind::Rect {
                     width: 1000,
                     height: 20,
                 },
                 Color::RED,
-            ),
-            Body::new(
+            ))
+            .with(Body::new(
                 BodyShape::Cuboid(1000.0, 20.0),
                 BodyKind::Fixed,
                 false,
                 1.0,
                 0.0,
-            ),
-        ));
-        let _ = ctxt.world.spawn((
-            Position(0, 240),
-            Rotation(0.0),
-            Shape(
+            ))
+            .spawn();
+        let _ = ctxt
+            .world
+            .entity()
+            .with(Position(0, 240))
+            .with(Rotation(0.0))
+            .with(Shape(
                 ShapeKind::Rect {
                     width: 20,
                     height: 1000,
                 },
                 Color::RED,
-            ),
-            Body::new(
+            ))
+            .with(Body::new(
                 BodyShape::Cuboid(20.0, 1000.0),
                 BodyKind::Fixed,
                 true,
                 1.0,
                 0.0,
-            ),
-            Reset,
-        ));
-        let _ = ctxt.world.spawn((
-            Position(720, 240),
-            Rotation(0.0),
-            Shape(
+            ))
+            .with(Reset)
+            .spawn();
+        let _ = ctxt
+            .world
+            .entity()
+            .with(Position(720, 240))
+            .with(Rotation(0.0))
+            .with(Shape(
                 ShapeKind::Rect {
                     width: 20,
                     height: 1000,
                 },
                 Color::RED,
-            ),
-            Body::new(
+            ))
+            .with(Body::new(
                 BodyShape::Cuboid(20.0, 1000.0),
                 BodyKind::Fixed,
                 true,
                 1.0,
                 0.0,
-            ),
-            Reset,
-        ));
-        let _ = ctxt.world.spawn((
-            Position(360, 240),
-            Rotation(0.0),
-            Shape(ShapeKind::Circle(10.0), Color::GREEN),
-            Body::new(BodyShape::Ball(10.0), BodyKind::Dynamic, false, 1.0, 1.0),
-            Ball,
-        ));
+            ))
+            .with(Reset)
+            .spawn();
+        let _ = ctxt
+            .world
+            .entity()
+            .with(Position(360, 240))
+            .with(Rotation(0.0))
+            .with(Shape(ShapeKind::Circle(10.0), Color::GREEN))
+            .with(Body::new(
+                BodyShape::Ball(10.0),
+                BodyKind::Dynamic,
+                false,
+                1.0,
+                1.0,
+            ))
+            .with(Ball)
+            .spawn();
     }
 
     fn late_start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
-        let ball = ctxt.world.query_one::<Ball>().next().unwrap();
+        let ball = ctxt
+            .world
+            .query()
+            .with::<Ball>()
+            .perform()
+            .first()
+            .cloned()
+            .unwrap();
         ctxt.physics.set_velocity(
             ball,
             (
@@ -186,7 +213,14 @@ impl Game for PingPong {
         }
 
         // Getting left wall and position
-        let left = ctxt.world.query_one::<LeftWall>().next().unwrap();
+        let left = ctxt
+            .world
+            .query()
+            .with::<LeftWall>()
+            .perform()
+            .first()
+            .cloned()
+            .unwrap();
         let left_pos = ctxt.world.get_mut::<Position>(left).unwrap();
 
         // Constraining left wall
@@ -200,7 +234,14 @@ impl Game for PingPong {
         left_pos.1 -= self.wall_speed * self.left_direction;
 
         // Getting right wall and position
-        let right = ctxt.world.query_one::<RightWall>().next().unwrap();
+        let right = ctxt
+            .world
+            .query()
+            .with::<RightWall>()
+            .perform()
+            .first()
+            .cloned()
+            .unwrap();
         let right_pos = ctxt.world.get_mut::<Position>(right).unwrap();
 
         // Constraining right wall
@@ -216,10 +257,17 @@ impl Game for PingPong {
 
     fn late_update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
         // Getting a ball
-        let ball = ctxt.world.query_one::<Ball>().next().unwrap();
+        let ball = ctxt
+            .world
+            .query()
+            .with::<Ball>()
+            .perform()
+            .first()
+            .cloned()
+            .unwrap();
 
         // Checking intersections with ball and resets
-        let resets = ctxt.world.query_one::<Reset>();
+        let resets = ctxt.world.query().with::<Reset>().perform();
         for reset in resets {
             // If found => resetting
             if ctxt.physics.intersects(ball, reset) {

@@ -17,7 +17,7 @@ impl Game for MyGame {
         let sound = ctxt
             .audio(PathBuf::from("examples/assets/megalovania.mp3"))
             .unwrap();
-        let _ = ctxt.world.spawn((Audio(sound),));
+        let _ = ctxt.world.entity().with(Audio(sound)).spawn();
     }
 
     fn update(&mut self, _: &mut rail::core::ctxt::Ctxt) {}

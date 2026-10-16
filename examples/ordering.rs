@@ -13,26 +13,30 @@ use raylib::ffi::Color;
 struct MyGame;
 impl Game for MyGame {
     fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
-        let _ = ctxt.world.spawn((
-            Position(335, 100),
-            Order(0),
-            Shape(ShapeKind::Circle(50.0), Color::GREEN),
-        ));
-        let _ = ctxt.world.spawn((
-            Position(375, 100),
-            Order(1),
-            Shape(ShapeKind::Circle(50.0), Color::RED),
-        ));
-        let _ = ctxt.world.spawn((
-            Position(335, 400),
-            Order(1),
-            Shape(ShapeKind::Circle(50.0), Color::GREEN),
-        ));
-        let _ = ctxt.world.spawn((
-            Position(375, 400),
-            Order(0),
-            Shape(ShapeKind::Circle(50.0), Color::RED),
-        ));
+        let _ = ctxt
+            .world
+            .entity()
+            .with(Position(335, 100))
+            .with(Order(0))
+            .with(Shape(ShapeKind::Circle(50.0), Color::GREEN));
+        let _ = ctxt
+            .world
+            .entity()
+            .with(Position(375, 100))
+            .with(Order(0))
+            .with(Shape(ShapeKind::Circle(50.0), Color::RED));
+        let _ = ctxt
+            .world
+            .entity()
+            .with(Position(335, 400))
+            .with(Order(0))
+            .with(Shape(ShapeKind::Circle(50.0), Color::GREEN));
+        let _ = ctxt
+            .world
+            .entity()
+            .with(Position(375, 400))
+            .with(Order(0))
+            .with(Shape(ShapeKind::Circle(50.0), Color::RED));
     }
 
     fn update(&mut self, _: &mut rail::core::ctxt::Ctxt) {}
