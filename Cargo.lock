@@ -1097,6 +1097,7 @@ dependencies = [
  "raylib",
  "rodio",
  "rustc-hash",
+ "smallvec",
  "thiserror 2.0.21",
 ]
 

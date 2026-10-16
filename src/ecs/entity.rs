@@ -1,18 +1,21 @@
 use crate::ecs::component::RawComponent;
 
-/// An entity in the ECS:
-/// a bag of components identified by a set of tags.
+/// A container for an entity's components.
+///
+/// An entity holds at most one component of each type.
+/// Components are stored type-erased and looked up by their `TypeId`.
 pub struct Entity {
-    /// The entity's components.
+    /// Type-erased components attached to this entity.
     components: Vec<RawComponent>,
 }
 
-/// Entity implementation.
 impl Entity {
-    /// Creates new entity.
+    /// Creates an empty entity.
     pub fn new() -> Self {
         Self {
-            components: Vec::new(),
+            // Entities usually hold only a few components,
+            // so a small preallocation avoids early reallocations.
+            components: Vec::with_capacity(4),
         }
     }
 
@@ -48,6 +51,7 @@ impl Entity {
         self.components
             .iter()
             .find(|c| c.has_type::<T>())
+            // Safety: `has_type` guarantees type safety
             .and_then(|it| unsafe { it.cast() })
     }
 
@@ -56,16 +60,16 @@ impl Entity {
         self.components
             .iter_mut()
             .find(|c| c.has_type::<T>())
+            // Safety: `has_type` guarantees type safety
             .and_then(|it| unsafe { it.cast_mut() })
     }
 }
 
-/// Defines entity id
+/// Uniqiue identifier for entity
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Hash, Default)]
 pub struct EntityId(pub(crate) usize);
 impl nohash_hasher::IsEnabled for EntityId {}
 
-/// Tests for entity
 #[cfg(test)]
 mod tests {
     use crate::ecs::entity::Entity;

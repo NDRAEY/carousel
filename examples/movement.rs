@@ -21,25 +21,29 @@ impl Game for MyGame {
     }
 
     fn update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
-        ctxt.world.query::<(Position,)>().iter().for_each(|e| {
-            let mut delta = (0, 0);
+        ctxt.world
+            .query_one::<Position>()
+            .collect::<Vec<_>>()
+            .iter()
+            .for_each(|e| {
+                let mut delta = (0, 0);
 
-            if ctxt.is_key_down(KeyboardKey::KEY_LEFT) {
-                delta.0 -= 10
-            } else if ctxt.is_key_down(KeyboardKey::KEY_RIGHT) {
-                delta.0 += 10
-            }
+                if ctxt.is_key_down(KeyboardKey::KEY_LEFT) {
+                    delta.0 -= 10
+                } else if ctxt.is_key_down(KeyboardKey::KEY_RIGHT) {
+                    delta.0 += 10
+                }
 
-            if ctxt.is_key_down(KeyboardKey::KEY_UP) {
-                delta.1 -= 10
-            } else if ctxt.is_key_down(KeyboardKey::KEY_DOWN) {
-                delta.1 += 10
-            }
+                if ctxt.is_key_down(KeyboardKey::KEY_UP) {
+                    delta.1 -= 10
+                } else if ctxt.is_key_down(KeyboardKey::KEY_DOWN) {
+                    delta.1 += 10
+                }
 
-            let position = ctxt.world.get_mut::<Position>(*e).unwrap();
-            position.0 += delta.0;
-            position.1 += delta.1;
-        });
+                let position = ctxt.world.get_mut::<Position>(*e).unwrap();
+                position.0 += delta.0;
+                position.1 += delta.1;
+            });
     }
 }
 

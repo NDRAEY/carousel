@@ -48,62 +48,62 @@ impl<E: EntityStorage> World<E> {
     }
 
     /// Queries entities by checking that entity has all of components.
-    /// Returns vector of found entities (their IDs)
-    pub fn query<B>(&self) -> Vec<EntityId>
+    /// Returns iterator of found entities (their IDs)
+    pub fn query<B>(&self) -> impl Iterator<Item = EntityId>
     where
         B: Bundle,
     {
         self.entities
             .iter()
             .filter(|(_, e)| B::contains_all(e))
-            .map(|(id, _)| *id)
-            .collect()
+            .map(|(id, _)| id)
+            .copied()
     }
 
     /// Queries entities by checking that entity has component.
-    /// Returns vector of found entities (their IDs)
-    pub fn query_one<T: 'static>(&self) -> Vec<EntityId> {
+    /// Returns iterator of found entities (their IDs)
+    pub fn query_one<T: 'static>(&self) -> impl Iterator<Item = EntityId> {
         self.entities
             .iter()
             .filter(|(_, e)| e.has_component::<T>())
-            .map(|(id, _)| *id)
-            .collect()
+            .map(|(id, _)| id)
+            .copied()
     }
 
     /// Queries entities by checking that entity has any of components.
-    /// Returns vector of found entities (their IDs)
-    pub fn query_any<B>(&self) -> Vec<EntityId>
+    /// Returns iterator of found entities (their IDs)
+    pub fn query_any<B>(&self) -> impl Iterator<Item = EntityId>
     where
         B: Bundle,
     {
         self.entities
             .iter()
             .filter(|(_, e)| B::contains_any(e))
-            .map(|(id, _)| *id)
-            .collect()
+            .map(|(id, _)| id)
+            .copied()
     }
 
     /// Queries entities by checking that entity has not any of components.
-    /// Returns vector of found entities (their IDs)
-    pub fn query_without<B>(&self) -> Vec<EntityId>
+    /// Returns iterator of found entities (their IDs)
+    pub fn query_without<B>(&self) -> impl Iterator<Item = EntityId>
     where
         B: Bundle,
     {
         self.entities
             .iter()
-            .filter(|(_, e)| !B::contains_all(e))
-            .map(|(id, _)| *id)
-            .collect()
+            .filter(|(_, e)| !B::contains_any(e))
+            .map(|(id, _)| id)
+            .copied()
     }
 
     /// Queries entities by checking that entity has not component.
-    /// Returns vector of found entities (their IDs)
-    pub fn query_one_without<T: 'static>(&self) -> Vec<EntityId> {
+    /// Returns iterator of found entities (their IDs)
+    pub fn query_one_without<T: 'static>(&self) -> impl Iterator<Item = EntityId> {
         self.entities
             .iter()
             .filter(|(_, e)| !e.has_component::<T>())
-            .map(|(id, _)| *id)
-            .collect()
+            .map(|(id, _)| id)
+            .copied()
     }
 
     /// Inserts component to an entity by id if it exists
@@ -182,8 +182,8 @@ impl<E: EntityStorage> World<E> {
     }
 
     /// Returns all the entity id's
-    pub fn all(&self) -> Vec<EntityId> {
-        self.entities.keys().copied().collect()
+    pub fn all(&self) -> impl Iterator<Item = EntityId> {
+        self.entities.keys().copied()
     }
 
     /// Returns whether entity with specified id exists
@@ -236,7 +236,7 @@ mod tests {
         let mut world = World::default();
         let _ = world.spawn(("№14",));
         let _ = world.spawn(("№14", 14));
-        assert_eq!(world.query::<(i32,)>().len(), 1);
+        assert_eq!(world.query::<(i32,)>().collect::<Vec<_>>().len(), 1);
     }
 
     #[test]
@@ -251,7 +251,7 @@ mod tests {
         let mut world = World::default();
         let a = world.empty();
         world.insert_bundle(a, (123, 0.2));
-        assert_eq!(world.query::<(i32, f64)>().len(), 1);
+        assert_eq!(world.query::<(i32, f64)>().collect::<Vec<_>>().len(), 1);
     }
 
     #[test]
@@ -260,7 +260,7 @@ mod tests {
         let a = world.empty();
         world.insert_bundle(a, (123, 0.2, "hello", true));
         world.remove_bundle::<(&str, bool)>(a);
-        assert_eq!(world.query::<(bool,)>().len(), 0);
+        assert_eq!(world.query::<(bool,)>().collect::<Vec<_>>().len(), 0);
     }
 
     #[test]
@@ -269,13 +269,16 @@ mod tests {
         let a = world.empty();
         world.insert_bundle(a, (123, 0.2, "hello", true));
         world.remove::<&str>(a);
-        assert_eq!(world.query::<(bool,)>().len(), 1);
+        assert_eq!(world.query::<(bool,)>().collect::<Vec<_>>().len(), 1);
     }
 
     #[test]
     fn test_7() {
         let mut world = World::default();
         let _ = world.spawn((10, "hello"));
-        assert_eq!(world.query_any::<(bool, &str)>().len(), 1)
+        assert_eq!(
+            world.query_any::<(bool, &str)>().collect::<Vec<_>>().len(),
+            1
+        )
     }
 }

@@ -160,7 +160,7 @@ impl Game for PingPong {
     }
 
     fn late_start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
-        let ball = ctxt.world.query_one::<Ball>().first().cloned().unwrap();
+        let ball = ctxt.world.query_one::<Ball>().next().unwrap();
         ctxt.physics.set_velocity(
             ball,
             (
@@ -186,7 +186,7 @@ impl Game for PingPong {
         }
 
         // Getting left wall and position
-        let left = ctxt.world.query_one::<LeftWall>().first().cloned().unwrap();
+        let left = ctxt.world.query_one::<LeftWall>().next().unwrap();
         let left_pos = ctxt.world.get_mut::<Position>(left).unwrap();
 
         // Constraining left wall
@@ -200,12 +200,7 @@ impl Game for PingPong {
         left_pos.1 -= self.wall_speed * self.left_direction;
 
         // Getting right wall and position
-        let right = ctxt
-            .world
-            .query_one::<RightWall>()
-            .first()
-            .cloned()
-            .unwrap();
+        let right = ctxt.world.query_one::<RightWall>().next().unwrap();
         let right_pos = ctxt.world.get_mut::<Position>(right).unwrap();
 
         // Constraining right wall
@@ -221,7 +216,7 @@ impl Game for PingPong {
 
     fn late_update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
         // Getting a ball
-        let ball = ctxt.world.query_one::<Ball>().first().cloned().unwrap();
+        let ball = ctxt.world.query_one::<Ball>().next().unwrap();
 
         // Checking intersections with ball and resets
         let resets = ctxt.world.query_one::<Reset>();

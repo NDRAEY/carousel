@@ -30,10 +30,14 @@ impl Game for MyGame {
         let x = center_x + self.a.cos() * radius;
         let y = center_y + self.a.sin() * radius;
 
-        ctxt.world.query::<(Position,)>().iter().for_each(|e| {
-            *ctxt.world.get_mut::<Position>(*e).unwrap() =
-                Position(x.round() as i32, y.round() as i32);
-        });
+        ctxt.world
+            .query_one::<Position>()
+            .collect::<Vec<_>>()
+            .iter()
+            .for_each(|e| {
+                *ctxt.world.get_mut::<Position>(*e).unwrap() =
+                    Position(x.round() as i32, y.round() as i32);
+            });
 
         self.a += 0.05;
     }
