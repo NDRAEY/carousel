@@ -101,7 +101,7 @@ impl Ctxt {
     /// Creates a new context
     pub(crate) fn new(settings: Settings) -> Self {
         Self {
-            world: World::new(),
+            world: World::default(),
             clock: Clock::new(settings.clock),
             raylib: RaylibCtxt::new(settings.window),
             audio: AudioCtxt::new(),

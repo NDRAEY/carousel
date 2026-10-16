@@ -61,8 +61,9 @@ impl Entity {
 }
 
 /// Defines entity id
-#[derive(Debug, Clone, Copy, Eq, PartialEq, Hash)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Hash, Default)]
 pub struct EntityId(pub(crate) usize);
+impl nohash_hasher::IsEnabled for EntityId {}
 
 /// Tests for entity
 #[cfg(test)]

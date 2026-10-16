@@ -1,4 +1,4 @@
-# 🚃 Rail
+# 🎪 Jumbo
 Powerfull and simple 2D game engine with `ecs` based on `raylib`
 
 # Example

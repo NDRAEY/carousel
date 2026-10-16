@@ -1,30 +1,24 @@
 pub mod bundle;
 pub mod component;
 pub mod entity;
+pub mod storage;
 
 use crate::ecs::{
     bundle::Bundle,
     entity::{Entity, EntityId},
+    storage::{EntityStorage, nohash::NoHashEntityStorage},
 };
-use std::collections::HashMap;
 
 /// Defines a world in ECS: a bag of entities with components
-pub struct World {
-    /// Next entity id, used for id generation
-    next_entity_id: usize,
-
-    /// Entity id to entity mapping
-    entities: HashMap<EntityId, Entity>,
+pub struct World<E: EntityStorage = NoHashEntityStorage> {
+    entities: E,
 }
 
 /// World implementation
-impl World {
+impl<E: EntityStorage> World<E> {
     /// Creates new world
-    pub fn new() -> Self {
-        Self {
-            next_entity_id: 0,
-            entities: HashMap::new(),
-        }
+    pub fn new(entities: E) -> Self {
+        Self { entities }
     }
 
     /// Spawns fresh entity with a bundle of components
@@ -38,29 +32,19 @@ impl World {
         bundle.insert(&mut entity);
 
         // Inserting entity
-        let id = EntityId(self.next_entity_id);
-        self.entities.insert(id, entity);
-
-        // Updating next entity id
-        self.next_entity_id += 1;
-        id
+        self.entities.insert(entity)
     }
 
     /// Spawns fresh entity with no components
     /// and returns it's id
     pub fn empty(&mut self) -> EntityId {
-        let id = EntityId(self.next_entity_id);
-        self.entities.insert(id, Entity::new());
-
-        // Updating next entity id
-        self.next_entity_id += 1;
-        id
+        self.entities.insert(Entity::new())
     }
 
     /// Despawns entity by it's id if it exists.
     /// Returns whether entity was despawned,
     pub fn despawn(&mut self, id: EntityId) -> bool {
-        self.entities.remove(&id).is_some()
+        self.entities.remove(&id)
     }
 
     /// Queries entities by checking that entity has all of components.
@@ -107,7 +91,7 @@ impl World {
     {
         self.entities
             .iter()
-            .filter(|(_, e)| !B::contains_any(e))
+            .filter(|(_, e)| !B::contains_all(e))
             .map(|(id, _)| *id)
             .collect()
     }
@@ -204,7 +188,17 @@ impl World {
 
     /// Returns whether entity with specified id exists
     pub fn alive(&self, id: EntityId) -> bool {
-        self.entities.contains_key(&id)
+        self.entities.contains(&id)
+    }
+}
+
+/// Default implementation
+impl Default for World<NoHashEntityStorage> {
+    /// Returns world with entities storage default to `NoHashEntityStorage`
+    fn default() -> Self {
+        Self {
+            entities: NoHashEntityStorage::new(),
+        }
     }
 }
 
@@ -215,7 +209,7 @@ mod tests {
 
     #[test]
     fn test_0() {
-        let mut world = World::new();
+        let mut world = World::default();
         let house = world.spawn(("№14", 123));
         assert_eq!(world.get::<&str>(house), Some(&"№14"))
     }
@@ -225,7 +219,7 @@ mod tests {
         struct Building {
             pub number: String,
         }
-        let mut world = World::new();
+        let mut world = World::default();
         let house = world.spawn(());
         let _ = world.insert(
             house,
@@ -239,7 +233,7 @@ mod tests {
 
     #[test]
     fn test_2() {
-        let mut world = World::new();
+        let mut world = World::default();
         let _ = world.spawn(("№14",));
         let _ = world.spawn(("№14", 14));
         assert_eq!(world.query::<(i32,)>().len(), 1);
@@ -247,14 +241,14 @@ mod tests {
 
     #[test]
     fn test_3() {
-        let mut world = World::new();
+        let mut world = World::default();
         let a = world.spawn(("№14",));
         assert!(world.alive(a));
     }
 
     #[test]
     fn test_4() {
-        let mut world = World::new();
+        let mut world = World::default();
         let a = world.empty();
         world.insert_bundle(a, (123, 0.2));
         assert_eq!(world.query::<(i32, f64)>().len(), 1);
@@ -262,7 +256,7 @@ mod tests {
 
     #[test]
     fn test_5() {
-        let mut world = World::new();
+        let mut world = World::default();
         let a = world.empty();
         world.insert_bundle(a, (123, 0.2, "hello", true));
         world.remove_bundle::<(&str, bool)>(a);
@@ -271,7 +265,7 @@ mod tests {
 
     #[test]
     fn test_6() {
-        let mut world = World::new();
+        let mut world = World::default();
         let a = world.empty();
         world.insert_bundle(a, (123, 0.2, "hello", true));
         world.remove::<&str>(a);
@@ -280,7 +274,7 @@ mod tests {
 
     #[test]
     fn test_7() {
-        let mut world = World::new();
+        let mut world = World::default();
         let _ = world.spawn((10, "hello"));
         assert_eq!(world.query_any::<(bool, &str)>().len(), 1)
     }
