@@ -1,9 +1,8 @@
 pub mod builder;
 pub mod query;
 
-use std::any::TypeId;
-
 use crate::ecs::component::RawComponent;
+use std::any::TypeId;
 
 /// A container for an entity's components.
 ///

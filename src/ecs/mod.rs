@@ -3,7 +3,11 @@ pub mod entity;
 pub mod storage;
 
 use crate::ecs::{
-    entity::{Entity, EntityId, builder::EntityBuilder, query::Query},
+    entity::{
+        Entity, EntityId,
+        builder::EntityBuilder,
+        query::{Query, QueryAny, QueryAnyTemplate, QueryTemplate},
+    },
     storage::{EntityStorage, nohash::NoHashEntityStorage},
 };
 
@@ -20,7 +24,7 @@ impl<E: EntityStorage> World<E> {
     }
 
     /// Creates an entity builder
-    pub fn entity(&mut self) -> EntityBuilder<E> {
+    pub fn entity<'a>(&'a mut self) -> EntityBuilder<'a, E> {
         EntityBuilder::new(self)
     }
 
@@ -35,9 +39,27 @@ impl<E: EntityStorage> World<E> {
         self.entities.remove(&id)
     }
 
-    /// Creates a new query and returns it
-    pub fn query(&self) -> Query<E> {
+    /// Creates a new [`Query`] and returns it
+    pub fn query<'a>(&'a self) -> Query<'a, E> {
         Query::new(self)
+    }
+
+    /// Creates a new [`Query`]  and returns it
+    pub fn query_from_template<'a, 'b>(&'a self, template: &'b QueryTemplate) -> Query<'a, E> {
+        Query::from_template(self, template)
+    }
+
+    /// Creates a new [`QueryAny`] and returns it
+    pub fn query_any<'a>(&'a self) -> QueryAny<'a, E> {
+        QueryAny::new(self)
+    }
+
+    /// Creates a new [`QueryAny`] and returns it
+    pub fn query_any_from_template<'a, 'b>(
+        &'a self,
+        template: &'b QueryAnyTemplate,
+    ) -> QueryAny<'a, E> {
+        QueryAny::from_template(self, template)
     }
 
     /// Inserts component to an entity by id if it exists
@@ -113,17 +135,20 @@ impl Default for World<NoHashEntityStorage> {
 /// World tests
 #[cfg(test)]
 mod tests {
-    use crate::ecs::World;
+    use crate::ecs::{
+        World,
+        entity::query::{QueryAnyTemplate, QueryTemplate},
+    };
 
     #[test]
-    fn test_0() {
+    fn test_get_component() {
         let mut world = World::default();
         let house = world.entity().with("№14").with(123).spawn();
         assert_eq!(world.get::<&str>(house), Some(&"№14"))
     }
 
     #[test]
-    fn test_1() {
+    fn test_get_mut_component() {
         struct Building {
             pub number: String,
         }
@@ -140,7 +165,7 @@ mod tests {
     }
 
     #[test]
-    fn test_2() {
+    fn test_simple_query() {
         let mut world = World::default();
         let _ = world.entity().with("№14").spawn();
         let _ = world.entity().with("№14").with(14).spawn();
@@ -148,16 +173,55 @@ mod tests {
     }
 
     #[test]
-    fn test_3() {
+    fn test_entity_alive() {
         let mut world = World::default();
         let a = world.entity().with("№14").spawn();
         assert!(world.alive(a));
     }
 
     #[test]
-    fn test_4() {
+    fn test_query_without() {
         let mut world = World::default();
-        let _ = world.entity().with(123).with(2.0).spawn();
-        assert_eq!(world.query().with::<i32>().with::<f64>().perform().len(), 1);
+        let _ = world.entity().with(123).with(3.0).spawn();
+        let _ = world.entity().with(123).with(2.0).with(true).spawn();
+        assert_eq!(
+            world
+                .query()
+                .with::<i32>()
+                .with::<f64>()
+                .without::<bool>()
+                .perform()
+                .len(),
+            1
+        );
+    }
+
+    #[test]
+    fn test_query_template() {
+        let mut world = World::default();
+        let _ = world.entity().with(123).with(3.0).spawn();
+        let _ = world.entity().with(123).with(2.0).with(true).spawn();
+        let template = QueryTemplate::new()
+            .with::<i32>()
+            .with::<f64>()
+            .without::<bool>();
+        assert_eq!(world.query_from_template(&template).perform().len(), 1);
+    }
+
+    #[test]
+    fn test_query_any() {
+        let mut world = World::default();
+        let _ = world.entity().with(123).spawn();
+        let _ = world.entity().with(2.0).with(true).spawn();
+        assert_eq!(world.query_any().of::<i32>().of::<f64>().perform().len(), 2);
+    }
+
+    #[test]
+    fn test_query_any_template() {
+        let mut world = World::default();
+        let _ = world.entity().with(123).spawn();
+        let _ = world.entity().with(true).spawn();
+        let template = QueryAnyTemplate::new().of::<i32>().of::<bool>();
+        assert_eq!(world.query_any_from_template(&template).perform().len(), 2);
     }
 }
