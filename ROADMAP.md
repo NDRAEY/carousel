@@ -28,14 +28,12 @@ Cheap tasks that unblock everything else.
 
 ## 🏗️ Phase 1: Project structure and API foundation
 
-- [ ] 🟢 S: Convert the repo into a Cargo workspace (8)
-- [ ] 🟡 M: Define crate boundaries: `core`, `physics`, `audio`, plus empty placeholders for `ui`, `tilemap`, `postprocessing`, `image` (8)
-- [ ] 🔴 L: Move code crate by crate, keeping the build green after each step (8)
-- [ ] 🟡 M: Fix visibility and re-exports through a top-level `carusel` facade crate (8)
-- [ ] 🟡 M: Design wrappers for raylib types: `Color`, `Vector2`, `Rectangle`, `Texture`, `Image`, `Font`, `Sound`, `Music`, etc. (20)
-- [ ] 🔴 L: Implement wrappers with `From`/`Into` conversions to raw raylib types (20)
-- [ ] 🟢 S: Derive the needed traits on them (`Copy`, `Debug`, `PartialEq`, later `Serialize`) (20)
-- [ ] 🔴 L: Replace raylib types in the public API with wrappers (20)
+- [ ] 🟡 M: Break down large modules into smaller ones based on their functionality
+- [ ] 🟡 M: Sort the modules by functionality and improve the project's structure
+- [ ] 🟡 M: Design wrappers for raylib types: `Color`, `Vector2`, `Rectangle`, `Texture2D`, `Image`, `Font`, etc.
+- [ ] 🔴 L: Implement wrappers with `From`/`Into` conversions to raw raylib types
+- [ ] 🟢 S: Derive the needed traits on them (`Copy`, `Debug`, `PartialEq`, later `Serialize`)
+- [ ] 🔴 L: Replace raylib types in the public API with wrappers
 
 > Wrappers go before serialization, tweens, and shaders, since they define the types those features work with.
 
@@ -162,7 +160,7 @@ Physics is built on `rapier2d`, so friction is a collider property rather than s
 ### API pass
 - [ ] 🟡 M: Add helper methods to components (27)
 - [ ] 🟡 M: Add missing functions to the exposed contexts (27)
-- [ ] 🟡 M: Review naming and consistency across all crates (27)
+- [ ] 🟡 M: Review naming and consistency across whole crates (27)
 
 ### Plugins
 - [ ] 🟡 M: Define a `Plugin` trait (`build(&mut App)` or similar) (22)
@@ -193,7 +191,7 @@ Physics is built on `rapier2d`, so friction is a collider property rather than s
 - 📚 Docs go through every phase: comments are written together with the code. Phase 11 is for assembling the final guide.
 - 📱 Android isn't going to be left until the very end. After Phase 1 we'll make an early build prototype, so there are no surprises later.
 - 🔀 Tilemap and UI can swap places depending on whether games or tools matter more at the moment.
-- 🔴 The biggest risks are moving code into crates, replacing raylib types in the public API, and the audio context split. They touch the whole codebase, so we'll do them in small steps and keep the build green.
+- 🔴 The biggest risks are replacing raylib types in the public API, and the audio context split. They touch the whole codebase, so we'll do them in small steps and keep the build green.
 
 ---
 
@@ -201,7 +199,7 @@ Physics is built on `rapier2d`, so friction is a collider property rather than s
 
 | Complexity | Count |
 |------------|-------|
-| 🟢 S       | 33    |
+| 🟢 S       | 32    |
 | 🟡 M       | 46    |
-| 🔴 L       | 19    |
-| Total      | 98    |
+| 🔴 L       | 18    |
+| Total      | 96    |
