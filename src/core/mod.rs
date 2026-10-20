@@ -7,6 +7,7 @@ pub mod animation;
 pub mod assets;
 pub mod audio;
 pub mod clock;
+pub mod color;
 pub mod ctxt;
 pub mod dispatch;
 pub mod draw;

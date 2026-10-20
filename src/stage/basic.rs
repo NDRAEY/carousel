@@ -1,4 +1,4 @@
-use raylib::ffi::Color;
+use crate::core::color::Color;
 
 use crate::core::assets::{AnimationId, AudioId, TextureId};
 

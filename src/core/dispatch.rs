@@ -4,6 +4,7 @@ use crate::{
         assets::AudioId,
         audio::AudioCommand,
         ctxt::Ctxt,
+        color::Color,
         draw::{DrawCommand, DrawCtxt},
         physics::{PhysicsCommand, PhysicsStepCtxt},
     },
@@ -13,7 +14,7 @@ use crate::{
         physics::Body,
     },
 };
-use raylib::ffi::Color;
+
 
 /// Defines a single engine step dispatcher
 pub struct Dispatcher<'ctxt> {

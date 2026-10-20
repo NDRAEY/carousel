@@ -1,4 +1,4 @@
-use raylib::ffi::Color;
+use super::color::Color;
 
 /// Defines a raylib window settings
 #[derive(Clone, Copy)]

@@ -1,17 +1,15 @@
 use rail::{
     core::{
-        Game, State,
-        settings::{
+        Game, State, color::Color, settings::{
             ClockSettings, DebugSettings, DrawSettings, PhysicsSettings, Settings, StageSettings,
             WindowSettings,
         },
-    },
-    stage::{
+    }, stage::{
         basic::{Position, Rotation, Shape, ShapeKind},
         physics::{Body, BodyKind, BodyShape},
     },
 };
-use raylib::ffi::{Color, MouseButton};
+use raylib::ffi::MouseButton;
 
 struct MyGame;
 impl Game for MyGame {

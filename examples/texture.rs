@@ -8,7 +8,7 @@ use rail::{
     },
     stage::basic::{Position, Scale, Sprite},
 };
-use raylib::ffi::Color;
+use rail::core::color::Color;
 use std::path::PathBuf;
 
 struct MyGame;

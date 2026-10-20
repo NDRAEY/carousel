@@ -1,14 +1,12 @@
 use rail::{
     core::{
-        Game, State,
-        settings::{
+        Game, State, color::Color, settings::{
             ClockSettings, DebugSettings, DrawSettings, PhysicsSettings, Settings, StageSettings,
             WindowSettings,
         },
-    },
-    stage::basic::{Position, Shape, ShapeKind},
+    }, stage::basic::{Position, Shape, ShapeKind},
 };
-use raylib::ffi::{Color, KeyboardKey};
+use raylib::ffi::{KeyboardKey};
 
 struct MyGame;
 

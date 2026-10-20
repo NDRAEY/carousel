@@ -1,11 +1,12 @@
 use crate::core::{
     assets::{AssetsCtxt, TextureId},
+    color::Color,
     ctxt::Ctxt,
     settings::DrawSettings,
 };
 use raylib::{
     drawing::{RaylibDraw, RaylibDrawHandle},
-    ffi::{Color, Rectangle, Vector2},
+    ffi::{Rectangle, Vector2},
 };
 
 /// Defines a single command for drawing context
