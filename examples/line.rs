@@ -8,7 +8,7 @@ use rail::{
     },
     stage::basic::{Line, Position},
 };
-use raylib::ffi::Color;
+use rail::core::color::Color;
 struct MyGame;
 
 impl Game for MyGame {

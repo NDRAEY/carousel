@@ -8,7 +8,7 @@ use rail::{
     },
     stage::basic::{Position, Shape, ShapeKind},
 };
-use raylib::ffi::Color;
+use rail::core::color::Color;
 
 struct MyGame {
     a: f32,

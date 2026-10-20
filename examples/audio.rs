@@ -1,14 +1,11 @@
 use rail::{
     core::{
-        Game, State,
-        settings::{
+        Game, State, color::Color, settings::{
             ClockSettings, DebugSettings, DrawSettings, PhysicsSettings, Settings, StageSettings,
             WindowSettings,
         },
-    },
-    stage::basic::Audio,
+    }, stage::basic::Audio,
 };
-use raylib::ffi::Color;
 use std::path::PathBuf;
 
 struct MyGame;
