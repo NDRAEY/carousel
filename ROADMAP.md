@@ -8,6 +8,7 @@ Numbers in parentheses refer to the original Todo item.
 
 | Mark | Complexity | Rough size              |
 |------|------------|-------------------------|
+| 🔥 H | Hot        | up to a hour            |
 | 🟢 S | Small      | up to a couple of hours |
 | 🟡 M | Medium     | about a day             |
 | 🔴 L | Large      | several days or more    |
@@ -75,6 +76,9 @@ Physics is built on `rapier2d`, so friction is a collider property rather than s
 > The benchmark baseline comes first so the "lots of optimizations" item later has a measurable starting point.
 
 ## 🎥 Phase 5: Core engine features
+
+### Basic
+- [ ] 🔥 H: Add a `Flip` component that flips a shape or a sprite
 
 ### Camera
 - [ ] 🟡 M: Add a `Camera` struct (position, zoom, rotation, offset) (19)
