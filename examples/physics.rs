@@ -1,10 +1,13 @@
-use rail::{
+use carousel::{
     core::{
-        Game, State, color::Color, settings::{
+        Game, State,
+        color::Color,
+        settings::{
             ClockSettings, DebugSettings, DrawSettings, PhysicsSettings, Settings, StageSettings,
             WindowSettings,
         },
-    }, stage::{
+    },
+    stage::{
         basic::{Position, Rotation, Shape, ShapeKind},
         physics::{Body, BodyKind, BodyShape},
     },
@@ -13,7 +16,7 @@ use raylib::ffi::MouseButton;
 
 struct MyGame;
 impl Game for MyGame {
-    fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+    fn start(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
         let _ = ctxt
             .world
             .entity()
@@ -36,7 +39,7 @@ impl Game for MyGame {
             .spawn();
     }
 
-    fn update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+    fn update(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
         if ctxt.is_mouse_button_pressed(MouseButton::MOUSE_BUTTON_LEFT) {
             for i in 0..10 {
                 let pos = ctxt.mouse_position();

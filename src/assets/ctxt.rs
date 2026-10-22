@@ -1,43 +1,12 @@
-use raylib::{
-    error::{InvalidImageError, LoadSoundError, LoadTextureError},
-    texture::Texture2D,
+use crate::{
+    animation::Animation,
+    assets::{
+        errors::AssetError,
+        id::{AnimationId, AudioId, TextureId},
+    },
+    audio::Audio,
 };
-use std::io;
-
-use crate::core::{animation::Animation, audio::Audio};
-
-/// Defines a texture asset identifier
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct TextureId(pub usize);
-
-/// Defines an audio asset identifier
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct AudioId(pub usize);
-
-/// Defines an animation asset identifier
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct AnimationId(pub usize);
-
-/// Defines a texture error
-#[derive(Debug)]
-pub enum TextureError {
-    IO(io::Error),
-    InvalidImage(InvalidImageError),
-    TextureLoad(LoadTextureError),
-}
-
-/// Defines an audio error
-#[derive(Debug)]
-pub enum AudioError {
-    IO(io::Error),
-    SoundLoad(LoadSoundError),
-}
-
-/// Defines an asset error
-#[derive(Debug)]
-pub enum AssetError {
-    NoAssetFound(usize),
-}
+use raylib::texture::Texture2D;
 
 /// Defines an assets storage and manager
 ///

@@ -1,20 +1,16 @@
 use crate::{
-    core::{
-        animation::{AnimationCommand, AnimationCtxt},
-        assets::AudioId,
-        audio::AudioCommand,
-        ctxt::Ctxt,
-        color::Color,
-        draw::{DrawCommand, DrawCtxt},
-        physics::{PhysicsCommand, PhysicsStepCtxt},
-    },
+    animation::{AnimationCommand, AnimationCtxt},
+    assets::id::AudioId,
+    audio::ctxt::AudioCommand,
+    core::{color::Color, ctxt::Ctxt},
+    draw::{command::DrawCommand, ctxt::DrawCtxt},
     ecs::entity::EntityId,
+    physics::{PhysicsCommand, ctxt::PhysicsStepCtxt},
     stage::{
         basic::{Audio, Line, Order, Position, Puppet, Rotation, Scale, Shape, ShapeKind, Sprite},
         physics::Body,
     },
 };
-
 
 /// Defines a single engine step dispatcher
 pub struct Dispatcher<'ctxt> {
@@ -75,7 +71,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
             width,
             height,
             rotation,
-            color,
+            color: color.into(),
         });
     }
 
@@ -92,7 +88,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
             v1: (v1.0 + position.0, v1.1 + position.1),
             v2: (v2.0 + position.0, v2.1 + position.1),
             v3: (v3.0 + position.0, v3.1 + position.1),
-            color,
+            color: color.into(),
         });
     }
 
@@ -111,7 +107,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
             sides,
             radius,
             rotation: rotation.map(|it| it.0).unwrap_or(0.0),
-            color,
+            color: color.into(),
         });
     }
 
@@ -133,7 +129,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
             center_x: position.0,
             center_y: position.1,
             radius,
-            color,
+            color: color.into(),
         });
     }
 
@@ -170,7 +166,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
             x2: line.x2 + position.0,
             y2: line.y2 + position.1,
             thick: line.thick,
-            color: line.color,
+            color: line.color.into(),
         });
     }
 
@@ -241,7 +237,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
     /// Collects all the draw commands
     fn collect_draw_commands(&mut self) {
         self.draw_commands.push(DrawCommand::ClearBackground(
-            self.ctxt.stage.settings.draw.background_color,
+            self.ctxt.stage.settings.draw.background_color.into(),
         ));
 
         for entity in self.query_draw_entities() {

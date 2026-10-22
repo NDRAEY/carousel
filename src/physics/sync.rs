@@ -1,6 +1,6 @@
 use crate::{
-    core::physics::PhysicsStepCtxt,
     ecs::{World, entity::EntityId},
+    physics::ctxt::PhysicsStepCtxt,
     stage::{
         basic::{Position, Rotation},
         physics::{Body, BodyKind, BodyShape},

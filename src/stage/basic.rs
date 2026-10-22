@@ -1,6 +1,7 @@
-use crate::core::color::Color;
-
-use crate::core::assets::{AnimationId, AudioId, TextureId};
+use crate::{
+    assets::id::{AnimationId, AudioId, TextureId},
+    core::color::Color,
+};
 
 /// Defines a position component
 #[derive(Debug, PartialEq, Clone, Copy)]

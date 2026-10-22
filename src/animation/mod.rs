@@ -1,8 +1,6 @@
 use crate::{
-    core::{
-        assets::{AssetsCtxt, TextureId},
-        ctxt::Ctxt,
-    },
+    assets::{ctxt::AssetsCtxt, id::TextureId},
+    core::ctxt::Ctxt,
     ecs::{World, entity::EntityId},
     stage::basic::Puppet,
 };

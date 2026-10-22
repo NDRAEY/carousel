@@ -1,22 +1,18 @@
-use std::collections::HashMap;
-
+use crate::{
+    core::settings::PhysicsSettings,
+    ecs::{World, entity::EntityId},
+    physics::{
+        PhysicsCommand,
+        sync::{BodyHandles, BodySnapshot},
+    },
+    stage::basic::{Position, Rotation},
+};
 use rapier2d::{
     dynamics::RigidBody,
     geometry::{Collider, ColliderHandle},
     pipeline::PhysicsWorld,
 };
-
-use crate::{
-    core::{
-        physics::{
-            PhysicsCommand,
-            sync::{BodyHandles, BodySnapshot},
-        },
-        settings::PhysicsSettings,
-    },
-    ecs::{World, entity::EntityId},
-    stage::basic::{Position, Rotation},
-};
+use std::collections::HashMap;
 
 /// Defines a physics context that manages the stage's physics
 pub struct PhysicsCtxt {

@@ -1,4 +1,9 @@
+pub mod animation;
+pub mod assets;
+pub mod audio;
 pub mod core;
+pub mod draw;
 pub mod ecs;
+pub mod physics;
 pub mod stage;
 pub mod util;

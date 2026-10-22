@@ -1,11 +1,14 @@
+<img src="assets/pony.png" width=300, height=300>
+
 # 🎠 Carousel
-Powerfull and simple 2D game engine with `ecs` based on `raylib`
+Powerfull and simple data-driven 2D game engine with `ecs` built using `raylib` for graphics and `rodio` for audio, designed for peak performance.
 
 # Example
 ```rust
-use rail::{
+use carousel::{
     core::{
         Game, State,
+        color::Color,
         settings::{
             ClockSettings, DebugSettings, DrawSettings, PhysicsSettings, Settings, StageSettings,
             WindowSettings,
@@ -13,7 +16,6 @@ use rail::{
     },
     stage::basic::{Position, Shape, ShapeKind},
 };
-use rail::core::color::Color;
 
 struct MyGame {
     a: f32,

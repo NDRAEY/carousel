@@ -1,17 +1,20 @@
-use rail::{
+use carousel::{
     core::{
-        Game, State, color::Color, settings::{
+        Game, State,
+        color::Color,
+        settings::{
             ClockSettings, DebugSettings, DrawSettings, PhysicsSettings, Settings, StageSettings,
             WindowSettings,
         },
-    }, stage::basic::{Position, Shape, ShapeKind},
+    },
+    stage::basic::{Position, Shape, ShapeKind},
 };
-use raylib::ffi::{KeyboardKey};
+use raylib::ffi::KeyboardKey;
 
 struct MyGame;
 
 impl Game for MyGame {
-    fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+    fn start(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
         let _ = ctxt
             .world
             .entity()
@@ -20,7 +23,7 @@ impl Game for MyGame {
             .spawn();
     }
 
-    fn update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+    fn update(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
         ctxt.world
             .query()
             .with::<Position>()

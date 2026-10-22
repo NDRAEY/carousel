@@ -1,23 +1,26 @@
-use rail::{
+use carousel::{
     core::{
-        Game, State, color::Color, settings::{
+        Game, State,
+        color::Color,
+        settings::{
             ClockSettings, DebugSettings, DrawSettings, PhysicsSettings, Settings, StageSettings,
             WindowSettings,
         },
-    }, stage::basic::Audio,
+    },
+    stage::basic::Audio,
 };
 use std::path::PathBuf;
 
 struct MyGame;
 impl Game for MyGame {
-    fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+    fn start(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
         let sound = ctxt
             .audio(PathBuf::from("examples/assets/megalovania.mp3"))
             .unwrap();
         let _ = ctxt.world.entity().with(Audio(sound)).spawn();
     }
 
-    fn update(&mut self, _: &mut rail::core::ctxt::Ctxt) {}
+    fn update(&mut self, _: &mut carousel::core::ctxt::Ctxt) {}
 }
 
 fn main() {

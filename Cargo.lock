@@ -126,6 +126,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
+name = "carousel"
+version = "0.1.0"
+dependencies = [
+ "dashmap",
+ "divan",
+ "nohash-hasher",
+ "rand",
+ "rapier2d",
+ "raylib",
+ "rodio",
+ "rustc-hash",
+ "smallvec",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "cc"
 version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1084,22 +1100,6 @@ name = "r-efi"
 version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
-
-[[package]]
-name = "rail"
-version = "0.1.0"
-dependencies = [
- "dashmap",
- "divan",
- "nohash-hasher",
- "rand",
- "rapier2d",
- "raylib",
- "rodio",
- "rustc-hash",
- "smallvec",
- "thiserror 2.0.21",
-]
 
 [[package]]
 name = "rand"

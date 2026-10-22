@@ -1,13 +1,17 @@
 use crate::{
+    animation::Animation,
+    assets::{
+        ctxt::AssetsCtxt,
+        errors::{AudioError, TextureError},
+        id::{AnimationId, AudioId, TextureId},
+    },
+    audio::{Audio, ctxt::AudioCtxt},
     core::{
-        animation::Animation,
-        assets::{AnimationId, AssetsCtxt, AudioError, AudioId, TextureError, TextureId},
-        audio::{Audio, AudioCtxt},
         clock::Clock,
-        physics::PhysicsCtxt,
         settings::{Settings, StageSettings, WindowSettings},
     },
     ecs::World,
+    physics::ctxt::PhysicsCtxt,
 };
 use raylib::{
     RaylibHandle, RaylibThread,

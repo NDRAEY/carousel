@@ -4,6 +4,8 @@ Numbers in parentheses refer to the original Todo item.
 
 > 🔀 Tasks can generally be picked in any order. The phase order is just a suggested path that minimizes rework; where a task really depends on another one, it is mentioned in the notes.
 
+> 🕰️ Means `in progress`
+
 ## Legend
 
 | Mark | Complexity | Rough size              |
@@ -26,11 +28,12 @@ Cheap tasks that unblock everything else.
 - [ ] 🟢 S: Choose a logging approach (`log` facade vs. a custom one) (21)
 - [ ] 🟡 M: Add log calls to init, resource loading, audio, and physics errors (21)
 - [ ] 🟢 S: Wire up raylib's trace log callback to the engine logger (21)
+- [ ] 🔴 L: Replace raylib's math types and separated `x`, `y` in components with `glam`'s ones
 
 ## 🏗️ Phase 1: Project structure and API foundation
 
-- [ ] 🟡 M: Break down large modules into smaller ones based on their functionality
-- [ ] 🟡 M: Sort the modules by functionality and improve the project's structure
+- [ ] 🕰️ M: Break down large modules into smaller ones based on their functionality
+- [ ] 🕰️ M: Sort the modules by functionality and improve the project's structure
 - [ ] 🟡 M: Design wrappers for raylib types: `Color`, `Vector2`, `Rectangle`, `Texture2D`, `Image`, `Font`, etc.
 - [ ] 🔴 L: Implement wrappers with `From`/`Into` conversions to raw raylib types
 - [ ] 🟢 S: Derive the needed traits on them (`Copy`, `Debug`, `PartialEq`, later `Serialize`)
@@ -203,7 +206,8 @@ Physics is built on `rapier2d`, so friction is a collider property rather than s
 
 | Complexity | Count |
 |------------|-------|
+| 🔥 H       | 1     |
 | 🟢 S       | 32    |
 | 🟡 M       | 46    |
-| 🔴 L       | 18    |
-| Total      | 96    |
+| 🔴 L       | 19    |
+| Total      | 98    |

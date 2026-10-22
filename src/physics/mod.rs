@@ -6,9 +6,8 @@ pub mod forces;
 pub mod motion;
 pub mod query;
 pub mod state;
-mod sync;
+pub(crate) mod sync;
 
-pub use crate::core::physics::ctxt::{PhysicsCtxt, PhysicsStepCtxt};
 use crate::{
     ecs::entity::EntityId,
     stage::physics::{BodyKind, BodyShape},

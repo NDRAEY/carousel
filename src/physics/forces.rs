@@ -1,4 +1,4 @@
-use crate::{core::physics::PhysicsCtxt, ecs::entity::EntityId};
+use crate::{ecs::entity::EntityId, physics::ctxt::PhysicsCtxt};
 use rapier2d::math::Vec2;
 
 /// Forces functions for physics context implementation

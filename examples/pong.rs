@@ -1,15 +1,18 @@
-use rail::{
+use carousel::{
     core::{
-        Game, State, color::Color, settings::{
+        Game, State,
+        color::Color,
+        settings::{
             ClockSettings, DebugSettings, DrawSettings, PhysicsSettings, Settings, StageSettings,
             WindowSettings,
         },
-    }, stage::{
+    },
+    stage::{
         basic::{Position, Rotation, Shape, ShapeKind},
         physics::{Body, BodyKind, BodyShape},
     },
 };
-use raylib::ffi::{KeyboardKey};
+use raylib::ffi::KeyboardKey;
 
 /// Left wall marker
 struct LeftWall;
@@ -35,7 +38,7 @@ struct PingPong {
 
 /// Ping pong implementation
 impl Game for PingPong {
-    fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+    fn start(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
         let _ = ctxt
             .world
             .entity()
@@ -177,7 +180,7 @@ impl Game for PingPong {
             .spawn();
     }
 
-    fn late_start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+    fn late_start(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
         let ball = ctxt
             .world
             .query()
@@ -195,7 +198,7 @@ impl Game for PingPong {
         );
     }
 
-    fn update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+    fn update(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
         // Calculating left and right wall directions
         if ctxt.is_key_pressed(KeyboardKey::KEY_W) {
             self.left_direction = 1
@@ -253,7 +256,7 @@ impl Game for PingPong {
         right_pos.1 -= self.wall_speed * self.right_direction;
     }
 
-    fn late_update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+    fn late_update(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
         // Getting a ball
         let ball = ctxt
             .world

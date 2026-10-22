@@ -1,4 +1,5 @@
-use rail::{
+use carousel::core::color::Color;
+use carousel::{
     core::{
         Game, State,
         settings::{
@@ -8,12 +9,11 @@ use rail::{
     },
     stage::basic::{Position, Scale, Sprite},
 };
-use rail::core::color::Color;
 use std::path::PathBuf;
 
 struct MyGame;
 impl Game for MyGame {
-    fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+    fn start(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
         let texture = ctxt
             .texture(PathBuf::from("examples/assets/squirrel.png"))
             .unwrap();
@@ -26,7 +26,7 @@ impl Game for MyGame {
             .spawn();
     }
 
-    fn update(&mut self, _: &mut rail::core::ctxt::Ctxt) {}
+    fn update(&mut self, _: &mut carousel::core::ctxt::Ctxt) {}
 }
 
 fn main() {

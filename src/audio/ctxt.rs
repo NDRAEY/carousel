@@ -1,16 +1,8 @@
+use std::io::Cursor;
+
 use rodio::{DeviceSinkBuilder, MixerDeviceSink, Player};
-use std::{io::Cursor, sync::Arc};
 
-/// Defines a decoded audio
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct Audio(pub Arc<Vec<u8>>);
-
-/// As bytes impl
-impl AsRef<[u8]> for Audio {
-    fn as_ref(&self) -> &[u8] {
-        &self.0
-    }
-}
+use crate::audio::Audio;
 
 /// Defines a single command for audio context
 #[derive(Clone, Debug)]

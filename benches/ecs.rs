@@ -1,8 +1,8 @@
-use divan::Bencher;
-use rail::ecs::{
+use carousel::ecs::{
     World,
     storage::{hash::HashEntityStorage, nohash::NoHashEntityStorage},
 };
+use divan::Bencher;
 use std::hint::black_box;
 
 const SIZES: [usize; 5] = [1024, 2048, 4096, 8192, 16384];

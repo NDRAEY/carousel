@@ -1,4 +1,5 @@
-use rail::{
+use carousel::core::color::Color;
+use carousel::{
     core::{
         Game, State,
         settings::{
@@ -8,14 +9,13 @@ use rail::{
     },
     stage::basic::{Position, Shape, ShapeKind},
 };
-use rail::core::color::Color;
 
 struct MyGame {
     a: f32,
 }
 
 impl Game for MyGame {
-    fn start(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+    fn start(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
         let _ = ctxt
             .world
             .entity()
@@ -24,7 +24,7 @@ impl Game for MyGame {
             .spawn();
     }
 
-    fn update(&mut self, ctxt: &mut rail::core::ctxt::Ctxt) {
+    fn update(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
         let center_x = 360.0;
         let center_y = 240.0;
         let radius = 100.0;

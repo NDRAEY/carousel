@@ -3,15 +3,10 @@
 //! This module provides the engine context, game lifecycle,
 //! and other functionality required to run a game.
 
-pub mod animation;
-pub mod assets;
-pub mod audio;
 pub mod clock;
 pub mod color;
 pub mod ctxt;
 pub mod dispatch;
-pub mod draw;
-pub mod physics;
 pub mod settings;
 
 use crate::core::{ctxt::Ctxt, dispatch::Dispatcher, settings::Settings};
