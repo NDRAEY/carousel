@@ -4,6 +4,7 @@ pub mod audio;
 pub mod core;
 pub mod draw;
 pub mod ecs;
+pub mod input;
 pub mod physics;
 pub mod stage;
 pub mod util;

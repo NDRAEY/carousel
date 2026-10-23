@@ -1,22 +1,17 @@
 use crate::{
-    animation::Animation,
-    assets::{
+    animation::Animation, assets::{
         ctxt::AssetsCtxt,
         errors::{AudioError, TextureError},
         id::{AnimationId, AudioId, TextureId},
-    },
-    audio::{Audio, ctxt::AudioCtxt},
-    core::{
+    }, audio::{Audio, ctxt::AudioCtxt}, core::{
         clock::Clock,
         settings::{Settings, StageSettings, WindowSettings},
-    },
-    ecs::World,
-    physics::ctxt::PhysicsCtxt,
+    }, ecs::World, input::key::KeyboardKey, physics::ctxt::PhysicsCtxt,
 };
 use raylib::{
     RaylibHandle, RaylibThread,
     drawing::RaylibDrawHandle,
-    ffi::{KeyboardKey, MouseButton},
+    ffi::MouseButton,
     texture::{Image, Texture2D},
 };
 use std::{fs, io, path::PathBuf, sync::Arc};
@@ -147,17 +142,17 @@ impl Ctxt {
 
     /// Returns true if key is down
     pub fn is_key_down(&mut self, key: KeyboardKey) -> bool {
-        self.raylib.handle.is_key_down(key)
+        self.raylib.handle.is_key_down(key.into())
     }
 
     /// Returns true if key is pressed
     pub fn is_key_pressed(&mut self, key: KeyboardKey) -> bool {
-        self.raylib.handle.is_key_pressed(key)
+        self.raylib.handle.is_key_pressed(key.into())
     }
 
     /// Returns true if key is up
     pub fn is_key_up(&mut self, key: KeyboardKey) -> bool {
-        self.raylib.handle.is_key_up(key)
+        self.raylib.handle.is_key_up(key.into())
     }
 
     /// Returns whether mouse button is down
