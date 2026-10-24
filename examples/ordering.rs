@@ -1,4 +1,3 @@
-use carousel::core::color::Color;
 use carousel::{
     core::{
         Game, State,
@@ -7,6 +6,7 @@ use carousel::{
             WindowSettings,
         },
     },
+    draw::color::Color,
     stage::basic::{Order, Position, Shape, ShapeKind},
 };
 

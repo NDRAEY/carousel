@@ -4,7 +4,6 @@
 //! and other functionality required to run a game.
 
 pub mod clock;
-pub mod color;
 pub mod ctxt;
 pub mod dispatch;
 pub mod settings;

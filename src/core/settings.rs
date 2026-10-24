@@ -1,4 +1,4 @@
-use super::color::Color;
+use crate::draw::color::Color;
 
 /// Defines a raylib window settings
 #[derive(Clone, Copy)]

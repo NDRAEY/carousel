@@ -34,7 +34,7 @@ Cheap tasks that unblock everything else.
 
 - [ ] 🕰️ M: Break down large modules into smaller ones based on their functionality
 - [ ] 🕰️ M: Sort the modules by functionality and improve the project's structure
-- [ ] 🟡 M: Design wrappers for raylib types: `Color`, `Vector2`, `Rectangle`, `Texture2D`, `Image`, `Font`, etc.
+- [ ] 🕰️ M: Design wrappers for raylib types: `Color`, `Vector2`, `Rectangle`, `Texture2D`, `Image`, `Font`, etc.
 - [ ] 🔴 L: Implement wrappers with `From`/`Into` conversions to raw raylib types
 - [ ] 🟢 S: Derive the needed traits on them (`Copy`, `Debug`, `PartialEq`, later `Serialize`)
 - [ ] 🔴 L: Replace raylib types in the public API with wrappers

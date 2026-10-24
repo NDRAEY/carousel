@@ -1,6 +1,6 @@
 use crate::{
     assets::id::{AnimationId, AudioId, TextureId},
-    core::color::Color,
+    draw::color::Color,
 };
 
 /// Defines a position component

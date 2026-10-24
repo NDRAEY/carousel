@@ -2,8 +2,8 @@ use crate::{
     animation::{AnimationCommand, AnimationCtxt},
     assets::id::AudioId,
     audio::ctxt::AudioCommand,
-    core::{color::Color, ctxt::Ctxt},
-    draw::{command::DrawCommand, ctxt::DrawCtxt},
+    core::ctxt::Ctxt,
+    draw::{color::Color, command::DrawCommand, ctxt::DrawCtxt},
     ecs::entity::EntityId,
     physics::{PhysicsCommand, ctxt::PhysicsSyncCtxt},
     stage::{
