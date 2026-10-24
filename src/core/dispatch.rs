@@ -5,7 +5,7 @@ use crate::{
     core::{color::Color, ctxt::Ctxt},
     draw::{command::DrawCommand, ctxt::DrawCtxt},
     ecs::entity::EntityId,
-    physics::{PhysicsCommand, ctxt::PhysicsStepCtxt},
+    physics::{PhysicsCommand, ctxt::PhysicsSyncCtxt},
     stage::{
         basic::{Audio, Line, Order, Position, Puppet, Rotation, Scale, Shape, ShapeKind, Sprite},
         physics::Body,
@@ -365,7 +365,7 @@ impl<'ctxt> Dispatcher<'ctxt> {
     /// Dispatches all the physics commands
     fn dispatch_physics_commands(&mut self) {
         let physics_ctxt = &mut self.ctxt.physics;
-        let mut physics_step_ctxt = PhysicsStepCtxt::new(&mut self.ctxt.world, physics_ctxt);
+        let mut physics_step_ctxt = PhysicsSyncCtxt::new(&mut self.ctxt.world, physics_ctxt);
         let physics_commands = std::mem::take(&mut self.physics_commands);
         physics_step_ctxt.perform(physics_commands);
     }

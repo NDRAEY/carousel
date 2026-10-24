@@ -1,6 +1,6 @@
 use crate::{
     ecs::{World, entity::EntityId},
-    physics::ctxt::PhysicsStepCtxt,
+    physics::ctxt::PhysicsSyncCtxt,
     stage::{
         basic::{Position, Rotation},
         physics::{Body, BodyKind, BodyShape},
@@ -51,7 +51,7 @@ pub(super) struct BodySnapshot {
 }
 
 /// Synchronization implementation
-impl<'ctxt> PhysicsStepCtxt<'ctxt> {
+impl<'ctxt> PhysicsSyncCtxt<'ctxt> {
     /// Converts a body kind into a rigid body builder
     fn body_kind_to_body_builder(kind: BodyKind) -> RigidBodyBuilder {
         match kind {

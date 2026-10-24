@@ -21,7 +21,7 @@ Numbers in parentheses refer to the original Todo item.
 
 Cheap tasks that unblock everything else.
 
-- [ ] 🟢 S: Rename `PhysicsStepCtxt` → `PhysicsSyncCtxt` and update all usages and docs (13)
+- [x] 🟢 S: Rename `PhysicsStepCtxt` → `PhysicsSyncCtxt` and update all usages and docs (13)
 - [ ] 🟡 M: Find all broken or plain-text type references in doc comments (11)
 - [ ] 🟡 M: Replace them with proper intra-doc links ``[`Type`]`` (11)
 - [ ] 🟢 S: Add a CI check: `cargo doc` with `-D rustdoc::broken_intra_doc_links` (11)

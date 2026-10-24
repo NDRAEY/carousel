@@ -73,8 +73,8 @@ impl PhysicsCtxt {
     }
 }
 
-/// Defines a single physics step context
-pub struct PhysicsStepCtxt<'ctxt> {
+/// Defines a single physics sync context
+pub struct PhysicsSyncCtxt<'ctxt> {
     /// An ECS world reference
     pub(super) world: &'ctxt mut World,
 
@@ -83,7 +83,7 @@ pub struct PhysicsStepCtxt<'ctxt> {
 }
 
 /// Physics step context implementation
-impl<'ctxt> PhysicsStepCtxt<'ctxt> {
+impl<'ctxt> PhysicsSyncCtxt<'ctxt> {
     /// Creates new physics step context
     pub fn new(world: &'ctxt mut World, ctxt: &'ctxt mut PhysicsCtxt) -> Self {
         Self { world, ctxt }
