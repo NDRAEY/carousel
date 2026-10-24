@@ -270,6 +270,9 @@ impl<'ctxt> PhysicsSyncCtxt<'ctxt> {
 
         // Iterating over handles for sync
         for (id, handles) in ctxt.handles.iter_mut() {
+            if ctxt.world.bodies[handles.rb].is_sleeping() {
+                return;
+            }
             let now = Self::take_body_snapshot_from_physics(&ctxt.world, handles);
 
             // Checking for changes in poses
