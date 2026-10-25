@@ -21,7 +21,7 @@ Numbers in parentheses refer to the original Todo item.
 
 Cheap tasks that unblock everything else.
 
-- [ ] 🟢 S: Rename `PhysicsStepCtxt` → `PhysicsSyncCtxt` and update all usages and docs (13)
+- [x] 🟢 S: Rename `PhysicsStepCtxt` → `PhysicsSyncCtxt` and update all usages and docs (13)
 - [ ] 🟡 M: Find all broken or plain-text type references in doc comments (11)
 - [ ] 🟡 M: Replace them with proper intra-doc links ``[`Type`]`` (11)
 - [ ] 🟢 S: Add a CI check: `cargo doc` with `-D rustdoc::broken_intra_doc_links` (11)
@@ -34,7 +34,7 @@ Cheap tasks that unblock everything else.
 
 - [ ] 🕰️ M: Break down large modules into smaller ones based on their functionality
 - [ ] 🕰️ M: Sort the modules by functionality and improve the project's structure
-- [ ] 🟡 M: Design wrappers for raylib types: `Color`, `Vector2`, `Rectangle`, `Texture2D`, `Image`, `Font`, etc.
+- [ ] 🕰️ M: Design wrappers for raylib types: `Color`, `Vector2`, `Rectangle`, `Texture2D`, `Image`, `Font`, etc.
 - [ ] 🔴 L: Implement wrappers with `From`/`Into` conversions to raw raylib types
 - [ ] 🟢 S: Derive the needed traits on them (`Copy`, `Debug`, `PartialEq`, later `Serialize`)
 - [ ] 🔴 L: Replace raylib types in the public API with wrappers

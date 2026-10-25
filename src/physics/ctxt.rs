@@ -6,7 +6,9 @@ use crate::{
         sync::{BodyHandles, BodySnapshot},
     },
     stage::basic::{Position, Rotation},
+    util::{AHashMap, NoHashMap},
 };
+use nohash_hasher::BuildNoHashHasher;
 use rapier2d::{
     dynamics::RigidBody,
     geometry::{Collider, ColliderHandle},
@@ -20,10 +22,10 @@ pub struct PhysicsCtxt {
     pub world: PhysicsWorld,
 
     /// Physics body handles map
-    pub(super) handles: HashMap<EntityId, BodyHandles>,
+    pub(super) handles: NoHashMap<EntityId, BodyHandles>,
 
     /// Collider handle to entity map
-    pub(super) collider_to_entity: HashMap<ColliderHandle, EntityId>,
+    pub(super) collider_to_entity: AHashMap<ColliderHandle, EntityId>,
 }
 
 /// Physics context implementation
@@ -36,8 +38,8 @@ impl PhysicsCtxt {
 
         Self {
             world,
-            handles: HashMap::new(),
-            collider_to_entity: HashMap::new(),
+            handles: HashMap::with_hasher(BuildNoHashHasher::new()),
+            collider_to_entity: HashMap::with_hasher(ahash::RandomState::new()),
         }
     }
 
@@ -73,8 +75,8 @@ impl PhysicsCtxt {
     }
 }
 
-/// Defines a single physics step context
-pub struct PhysicsStepCtxt<'ctxt> {
+/// Defines a single physics sync context
+pub struct PhysicsSyncCtxt<'ctxt> {
     /// An ECS world reference
     pub(super) world: &'ctxt mut World,
 
@@ -83,7 +85,7 @@ pub struct PhysicsStepCtxt<'ctxt> {
 }
 
 /// Physics step context implementation
-impl<'ctxt> PhysicsStepCtxt<'ctxt> {
+impl<'ctxt> PhysicsSyncCtxt<'ctxt> {
     /// Creates new physics step context
     pub fn new(world: &'ctxt mut World, ctxt: &'ctxt mut PhysicsCtxt) -> Self {
         Self { world, ctxt }

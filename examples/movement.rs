@@ -1,12 +1,14 @@
 use carousel::{
     core::{
         Game, State,
-        color::Color,
         settings::{
             ClockSettings, DebugSettings, DrawSettings, PhysicsSettings, Settings, StageSettings,
             WindowSettings,
         },
-    }, input::key::KeyboardKey, stage::basic::{Position, Shape, ShapeKind},
+    },
+    draw::color::Color,
+    input::key::KeyboardKey,
+    stage::basic::{Position, Shape, ShapeKind},
 };
 struct MyGame;
 

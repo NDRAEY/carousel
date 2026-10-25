@@ -49,7 +49,3 @@ impl Body {
         }
     }
 }
-
-/// Defines a force effect component
-#[derive(Debug, PartialEq, Clone, Copy)]
-pub struct Force(f32, f32);

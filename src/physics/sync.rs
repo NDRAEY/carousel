@@ -1,6 +1,6 @@
 use crate::{
     ecs::{World, entity::EntityId},
-    physics::ctxt::PhysicsStepCtxt,
+    physics::ctxt::PhysicsSyncCtxt,
     stage::{
         basic::{Position, Rotation},
         physics::{Body, BodyKind, BodyShape},
@@ -51,7 +51,7 @@ pub(super) struct BodySnapshot {
 }
 
 /// Synchronization implementation
-impl<'ctxt> PhysicsStepCtxt<'ctxt> {
+impl<'ctxt> PhysicsSyncCtxt<'ctxt> {
     /// Converts a body kind into a rigid body builder
     fn body_kind_to_body_builder(kind: BodyKind) -> RigidBodyBuilder {
         match kind {
@@ -270,6 +270,12 @@ impl<'ctxt> PhysicsStepCtxt<'ctxt> {
 
         // Iterating over handles for sync
         for (id, handles) in ctxt.handles.iter_mut() {
+            // Skipping sleeping bodies
+            if ctxt.world.bodies[handles.rb].is_sleeping() {
+                continue;
+            }
+
+            // Taking body snapshot
             let now = Self::take_body_snapshot_from_physics(&ctxt.world, handles);
 
             // Checking for changes in poses

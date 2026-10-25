@@ -1,12 +1,12 @@
 use carousel::{
     core::{
         Game, State,
-        color::Color,
         settings::{
             ClockSettings, DebugSettings, DrawSettings, PhysicsSettings, Settings, StageSettings,
             WindowSettings,
         },
     },
+    draw::color::Color,
     stage::basic::Audio,
 };
 use std::path::PathBuf;
