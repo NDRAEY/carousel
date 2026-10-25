@@ -5,11 +5,8 @@ use carousel::{
             ClockSettings, DebugSettings, DrawSettings, PhysicsSettings, Settings, StageSettings,
             WindowSettings,
         },
-    },
-    draw::color::Color,
-    stage::basic::{Position, Shape, ShapeKind},
+    }, draw::color::Color, input::key::KeyboardKey, stage::basic::{Position, Shape, ShapeKind},
 };
-use raylib::ffi::KeyboardKey;
 
 struct MyGame;
 
@@ -32,15 +29,15 @@ impl Game for MyGame {
             .for_each(|e| {
                 let mut delta = (0, 0);
 
-                if ctxt.is_key_down(KeyboardKey::KEY_LEFT) {
+                if ctxt.is_key_down(KeyboardKey::Left) {
                     delta.0 -= 10
-                } else if ctxt.is_key_down(KeyboardKey::KEY_RIGHT) {
+                } else if ctxt.is_key_down(KeyboardKey::Right) {
                     delta.0 += 10
                 }
 
-                if ctxt.is_key_down(KeyboardKey::KEY_UP) {
+                if ctxt.is_key_down(KeyboardKey::Up) {
                     delta.1 -= 10
-                } else if ctxt.is_key_down(KeyboardKey::KEY_DOWN) {
+                } else if ctxt.is_key_down(KeyboardKey::Down) {
                     delta.1 += 10
                 }
 

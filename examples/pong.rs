@@ -7,12 +7,12 @@ use carousel::{
         },
     },
     draw::color::Color,
+    input::key::KeyboardKey,
     stage::{
         basic::{Position, Rotation, Shape, ShapeKind},
         physics::{Body, BodyKind, BodyShape},
     },
 };
-use raylib::ffi::KeyboardKey;
 
 /// Left wall marker
 struct LeftWall;
@@ -200,16 +200,16 @@ impl Game for PingPong {
 
     fn update(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
         // Calculating left and right wall directions
-        if ctxt.is_key_pressed(KeyboardKey::KEY_W) {
+        if ctxt.is_key_pressed(KeyboardKey::W) {
             self.left_direction = 1
         }
-        if ctxt.is_key_pressed(KeyboardKey::KEY_S) {
+        if ctxt.is_key_pressed(KeyboardKey::S) {
             self.left_direction = -1
         }
-        if ctxt.is_key_pressed(KeyboardKey::KEY_UP) {
+        if ctxt.is_key_pressed(KeyboardKey::Up) {
             self.right_direction = 1
         }
-        if ctxt.is_key_pressed(KeyboardKey::KEY_DOWN) {
+        if ctxt.is_key_pressed(KeyboardKey::Down) {
             self.right_direction = -1
         }
 
