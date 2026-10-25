@@ -94,6 +94,12 @@ Physics is built on `rapier2d`, so friction is a collider property rather than s
 - [ ] 🟢 S: Add triangle (filled and outline) (30)
 - [ ] 🟢 S: Add circle/ellipse/polygon outlines, if missing (30)
 
+### Text
+- [ ] 🟢 S: Add basic `Text` component
+- [ ] 🟢 S: Add size selection
+- [ ] 🟢 S: Add custom font selection
+- [ ] 🟢 S: Add alignment selection
+
 ### Events
 - [ ] 🟢 S: List the raylib events not yet handled (26)
 - [ ] 🟡 M: Expose them: window resize, focus, file drop, gamepad connect/disconnect, etc. (26)
@@ -207,7 +213,7 @@ Physics is built on `rapier2d`, so friction is a collider property rather than s
 | Complexity | Count |
 |------------|-------|
 | 🔥 H       | 1     |
-| 🟢 S       | 32    |
+| 🟢 S       | 36    |
 | 🟡 M       | 46    |
 | 🔴 L       | 19    |
-| Total      | 98    |
+| Total      | 102   |
