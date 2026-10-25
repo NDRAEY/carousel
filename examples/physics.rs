@@ -5,14 +5,11 @@ use carousel::{
             ClockSettings, DebugSettings, DrawSettings, PhysicsSettings, Settings, StageSettings,
             WindowSettings,
         },
-    },
-    draw::color::Color,
-    stage::{
+    }, draw::color::Color, input::mouse::MouseButton, stage::{
         basic::{Position, Rotation, Shape, ShapeKind},
         physics::{Body, BodyKind, BodyShape},
     },
 };
-use raylib::ffi::MouseButton;
 
 struct MyGame;
 impl Game for MyGame {
@@ -40,7 +37,7 @@ impl Game for MyGame {
     }
 
     fn update(&mut self, ctxt: &mut carousel::core::ctxt::Ctxt) {
-        if ctxt.is_mouse_button_pressed(MouseButton::MOUSE_BUTTON_LEFT) {
+        if ctxt.is_mouse_button_pressed(MouseButton::Left) {
             for i in 0..10 {
                 let pos = ctxt.mouse_position();
                 let _ = ctxt

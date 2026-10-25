@@ -10,14 +10,13 @@ use crate::{
         clock::Clock,
         settings::{Settings, StageSettings, WindowSettings},
     },
-    input::key::KeyboardKey,
+    input::{key::KeyboardKey, mouse::MouseButton},
     ecs::World,
     physics::ctxt::PhysicsCtxt,
 };
 use raylib::{
     RaylibHandle, RaylibThread,
     drawing::RaylibDrawHandle,
-    ffi::MouseButton,
     texture::{Image, Texture2D},
 };
 use std::{fs, io, path::PathBuf, sync::Arc};
@@ -163,22 +162,22 @@ impl Ctxt {
 
     /// Returns whether mouse button is down
     pub fn is_mouse_button_down(&mut self, button: MouseButton) -> bool {
-        self.raylib.handle.is_mouse_button_down(button)
+        self.raylib.handle.is_mouse_button_down(button.into())
     }
 
     /// Returns whether mouse button is up
     pub fn is_mouse_button_up(&mut self, button: MouseButton) -> bool {
-        self.raylib.handle.is_mouse_button_up(button)
+        self.raylib.handle.is_mouse_button_up(button.into())
     }
 
     /// Returns whether mouse button is pressed
     pub fn is_mouse_button_pressed(&mut self, button: MouseButton) -> bool {
-        self.raylib.handle.is_mouse_button_pressed(button)
+        self.raylib.handle.is_mouse_button_pressed(button.into())
     }
 
     /// Returns whether mouse button is releasee
     pub fn is_mouse_button_released(&mut self, button: MouseButton) -> bool {
-        self.raylib.handle.is_mouse_button_released(button)
+        self.raylib.handle.is_mouse_button_released(button.into())
     }
 
     /// Returns mouse coordinates
