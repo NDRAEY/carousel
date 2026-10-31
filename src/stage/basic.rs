@@ -15,6 +15,18 @@ pub struct Rotation(pub f32);
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub struct Scale(pub f32);
 
+impl Scale {
+    /// Creates [`Scale`] from defined sizes.
+    ///
+    /// For example to scale an image from 320x240 to 1280x720 by width you can use:
+    /// ```rust
+    /// Scale::from_sizes(320, 1280)
+    /// ```
+    pub fn from_sizes(before: u32, after: u32) -> Self {
+        Self((after as f32) / (before as f32))
+    }
+}
+
 /// Defines a render order component
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub struct Order(pub usize);
